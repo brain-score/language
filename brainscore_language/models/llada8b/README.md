@@ -9,6 +9,11 @@ passage-local cumulative context, and the mean hidden state over current text-pa
 tokens. It supports fMRI and ECoG neural benchmarks. This update leaves the
 neural readout unchanged.
 
+Neural input is never silently truncated. Inputs beyond the checkpoint's
+declared context window raise an error before model inference. In a combined
+neural/behavioral call, each output retains its own context coordinates:
+behavior removes spaces before punctuation, while neural input preserves them.
+
 For `reading_times`, parts accumulate only within one `digest_text` call.
 The available prefix is tokenized independently of the current part so the
 target cannot change model-visible BPE tokens. New subtokens are scored
@@ -55,10 +60,10 @@ running in an offline or shared-GPU environment; otherwise the plugin resolves
 the pinned Hugging Face model ID and revision. The model requires
 `trust_remote_code=True` because LLaDA supplies custom model code.
 
-Before external submission, run:
+Run the checkpoint-free tests without network access:
 
 ```bash
-pytest -q brainscore_language/models/llada8b/test.py
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 pytest -q brainscore_language/models/llada8b/test.py -m 'not memory_intense'
 ```
 
 and record the exact Brain-Score revision, checkpoint revision, test output,
@@ -66,3 +71,9 @@ and benchmark receipts. An input-only audit found 592 cases among 23,445
 nonempty Futrell/SyntaxGym parts where tokenizing the completed text first
 altered supposedly hidden prefix IDs. Independent prefix tokenization avoids
 that leakage.
+
+On a GPU with enough memory for the pinned checkpoint, run the complete plugin
+test file without the marker filter. The checkpoint acceptance test compares
+the optimized mask readout with the full output head. This is separate from
+full Futrell2018 and SyntaxGym evaluation; local scores do not establish
+official leaderboard results.
