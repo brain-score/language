@@ -157,24 +157,21 @@ class LLaDA8BSubject(ArtificialSubject):
         if not texts:
             raise ValueError("digest_text requires at least one text part")
         parts: list[str] = []
-        representations, contexts, surprisals = [], [], []
+        representations, neural_contexts, behavioral_contexts, surprisals = [], [], [], []
         for text_part in texts:
             parts.append(text_part)
             if self._recording is not None:
                 representation, context = self._current_representation(parts)
                 representations.append(representation)
-            else:
-                context = ""
+                neural_contexts.append(context)
             if self._behavioral_task is not None:
                 surprisal, behavioral_context = self._part_surprisal(parts)
                 surprisals.append(surprisal)
-                if self._recording is None:
-                    context = behavioral_context
-            contexts.append(context)
+                behavioral_contexts.append(behavioral_context)
         behavior = (BehavioralAssembly(
             np.asarray(surprisals, dtype=np.float32),
             coords={"stimulus": ("presentation", texts),
-                    "context": ("presentation", contexts),
+                    "context": ("presentation", behavioral_contexts),
                     "part_number": ("presentation", np.arange(len(texts)))},
             dims=["presentation"],
         ) if surprisals else None)
@@ -189,7 +186,7 @@ class LLaDA8BSubject(ArtificialSubject):
             values,
             coords={
                 "stimulus": ("presentation", texts),
-                "context": ("presentation", contexts),
+                "context": ("presentation", neural_contexts),
                 "part_number": ("presentation", np.arange(len(texts))),
                 "layer": ("neuroid", np.repeat(layer_name, width)),
                 "region": ("neuroid", np.repeat(target, width)),

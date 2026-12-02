@@ -1,7 +1,83 @@
 import pytest
 import torch
+from types import SimpleNamespace
+
+from transformers import BatchEncoding
 
 from brainscore_language import ArtificialSubject, load_model, model_registry
+
+
+@pytest.fixture
+def context_subject_factory():
+    from .subject import LAYER, LLaDA8BSubject
+
+    class Tokenizer:
+        def __call__(self, text, *, add_special_tokens, **kwargs):
+            ids = [ord(character) for character in text]
+            if not kwargs.get("return_offsets_mapping"):
+                return {"input_ids": ids}
+            offsets = [[index, index + 1] for index in range(len(ids))]
+            return BatchEncoding({
+                "input_ids": torch.tensor([ids]),
+                "attention_mask": torch.ones((1, len(ids)), dtype=torch.long),
+                "offset_mapping": torch.tensor([offsets]),
+            })
+
+    class Model:
+        config = SimpleNamespace(mask_token_id=127, max_sequence_length=32)
+
+        def __init__(self):
+            self.model = self
+
+        def __call__(self, *, input_ids, last_logits_only=False, **kwargs):
+            hidden = input_ids.float()[..., None]
+            return SimpleNamespace(
+                logits=torch.zeros((1, 1, 128)),
+                hidden_states=tuple(hidden for _ in range(LAYER + 1)),
+            )
+
+    def make_subject():
+        subject = LLaDA8BSubject.__new__(LLaDA8BSubject)
+        subject.tokenizer, subject.model = Tokenizer(), Model()
+        subject.input_device = torch.device("cpu")
+        subject._recording = None
+        subject._behavioral_task = None
+        subject._cache = {}
+        return subject
+
+    return make_subject
+
+
+@pytest.mark.parametrize("recording_type", [
+    ArtificialSubject.RecordingType.fMRI,
+    ArtificialSubject.RecordingType.ECoG,
+])
+@pytest.mark.parametrize("texts, neural_contexts, behavioral_contexts", [
+    (["a", ",", "b"], ["a", "a ,", "a , b"], ["a", "a,", "a, b"]),
+    ([" a ", " b , c "], ["a", "a b , c"], ["a", "a b, c"]),
+    (["a", "b"], ["a", "a b"], ["a", "a b"]),
+])
+def test_joint_outputs_match_standalone_contexts(
+        context_subject_factory, recording_type, texts, neural_contexts, behavioral_contexts):
+    behavioral_subject = context_subject_factory()
+    behavioral_subject.start_behavioral_task(ArtificialSubject.Task.reading_times)
+    behavior_only = behavioral_subject.digest_text(texts)["behavior"]
+
+    neural_subject = context_subject_factory()
+    neural_subject.start_neural_recording(
+        ArtificialSubject.RecordingTarget.language_system, recording_type)
+    neural_only = neural_subject.digest_text(texts)["neural"]
+
+    joint_subject = context_subject_factory()
+    joint_subject.start_behavioral_task(ArtificialSubject.Task.reading_times)
+    joint_subject.start_neural_recording(
+        ArtificialSubject.RecordingTarget.language_system, recording_type)
+    joint = joint_subject.digest_text(texts)
+
+    assert behavior_only.coords["context"].values.tolist() == behavioral_contexts
+    assert neural_only.coords["context"].values.tolist() == neural_contexts
+    assert joint["behavior"].identical(behavior_only)
+    assert joint["neural"].identical(neural_only)
 
 
 def test_registration():
