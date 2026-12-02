@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from copy import deepcopy
 
 import numpy as np
 import pytest
@@ -159,6 +160,39 @@ def test_behavior_digest_returns_region_bits_including_empty(fake_subject):
         _native_mask_bits([2, 3, 31], 4) + _native_mask_bits([2, 3, 4, 31], 5),
     ], rtol=1e-6)
     assert output["behavior"].coords["context"].values.tolist() == ["one", "one", "one two three"]
+
+
+@pytest.mark.parametrize("recording_type", [
+    ArtificialSubject.RecordingType.fMRI,
+    ArtificialSubject.RecordingType.ECoG,
+])
+@pytest.mark.parametrize("texts, neural_contexts, behavioral_contexts", [
+    (["one", ",", "two"], ["one", "one ,", "one , two"], ["one", "one,", "one, two"]),
+    ([" one ", " two , three "], ["one", "one two , three"], ["one", "one two, three"]),
+    (["one", "two"], ["one", "one two"], ["one", "one two"]),
+])
+def test_joint_outputs_match_standalone_contexts(
+        fake_subject, recording_type, texts, neural_contexts, behavioral_contexts):
+    fake_subject.tokenizer.words = {**_Tokenizer.words, ",": 7, "one,": 8, "two,": 9}
+    behavioral_subject = deepcopy(fake_subject)
+    behavioral_subject.start_behavioral_task(ArtificialSubject.Task.reading_times)
+    behavior_only = behavioral_subject.digest_text(texts)["behavior"]
+
+    neural_subject = deepcopy(fake_subject)
+    neural_subject.start_neural_recording(
+        ArtificialSubject.RecordingTarget.language_system, recording_type)
+    neural_only = neural_subject.digest_text(texts)["neural"]
+
+    joint_subject = deepcopy(fake_subject)
+    joint_subject.start_behavioral_task(ArtificialSubject.Task.reading_times)
+    joint_subject.start_neural_recording(
+        ArtificialSubject.RecordingTarget.language_system, recording_type)
+    joint = joint_subject.digest_text(texts)
+
+    assert behavior_only.coords["context"].values.tolist() == behavioral_contexts
+    assert neural_only.coords["context"].values.tolist() == neural_contexts
+    assert joint["behavior"].identical(behavior_only)
+    assert joint["neural"].identical(neural_only)
 
 
 def test_registration():

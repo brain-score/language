@@ -116,19 +116,20 @@ class DreamV0BaseSubject(ArtificialSubject):
         texts = [str(text)] if isinstance(text, str) else [str(value) for value in text]
         if not texts:
             raise ValueError("digest_text needs at least one text part")
-        parts, contexts, behavioral, neural_values = [], [], [], []
+        parts, neural_contexts, behavioral_contexts, behavioral, neural_values = [], [], [], [], []
         for part in texts:
             parts.append(part)
             if self._recording is not None:
                 value, neural_context = self._part_neural(parts)
                 neural_values.append(value)
+                neural_contexts.append(neural_context)
             if self._behavioral_task is not None:
                 surprisal, behavioral_context = self._part_surprisal(parts)
                 behavioral.append(surprisal)
-            contexts.append(neural_context if self._recording is not None else behavioral_context)
+                behavioral_contexts.append(behavioral_context)
         behavior = (BehavioralAssembly(np.asarray(behavioral, dtype=np.float32),
                     coords={"stimulus": ("presentation", texts),
-                            "context": ("presentation", contexts),
+                            "context": ("presentation", behavioral_contexts),
                             "part_number": ("presentation", np.arange(len(texts)))},
                     dims=["presentation"]) if behavioral else None)
         if self._recording is None:
@@ -140,7 +141,7 @@ class DreamV0BaseSubject(ArtificialSubject):
         units = np.arange(width)
         neural = NeuroidAssembly(values, coords={
             "stimulus": ("presentation", texts),
-            "context": ("presentation", contexts),
+            "context": ("presentation", neural_contexts),
             "part_number": ("presentation", np.arange(len(texts))),
             "layer": ("neuroid", np.repeat(layer_name, width)),
             "region": ("neuroid", np.repeat(target, width)),
