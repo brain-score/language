@@ -331,7 +331,7 @@ class TestLanguageAdapterProcess:
         legacy = _make_legacy_model(
             region_layer_mapping={'language_system': 'language'})
         session = stimulus_session(_language_stimulus_set(), (channel,), task=TaskContext(task_type='next_word'))
-        session.settings = {'require_variance': True}
+        session._settings = {'require_variance': True}
         with pytest.raises(ExecutionNotFeasibleError, match='trial-to-trial variance'):
             LanguageModelAdapter(legacy).participate(session)
         legacy.start_behavioral_task.assert_not_called()
@@ -381,7 +381,7 @@ class TestLanguageAdapterStartTask:
         """New API: start_task(TaskContext(...))."""
         legacy = _make_legacy_model()
         adapter = LanguageModelAdapter(legacy)
-        ctx = TaskContext(task_type='next_word', label_set=['a', 'b'])
+        ctx = TaskContext(task_type='next_word')
 
         adapter.start_task(ctx)
 
@@ -596,8 +596,9 @@ def test_recording_registration_is_applied_once_per_configuration():
     adapter = LanguageModelAdapter(legacy)
     facade = LegacyBenchmarkFacade(adapter)
     facade.start_neural_recording('language_system', recording_type='fMRI')
-    facade.digest_text(['passage one'])
-    facade.digest_text(['passage two'])
+    # two parts each, as the two rows of the stand-in answer (an answer claims one trial per stimulus it names)
+    facade.digest_text(['the quick brown', 'fox jumps'])
+    facade.digest_text(['the slow brown', 'fox sleeps'])
     legacy.start_neural_recording.assert_called_once_with('language_system', 'fMRI')
     assert legacy.digest_text.call_count == 2
     adapter.start_neural_recording('language_system', 'spikes')  # a new registration
@@ -867,7 +868,8 @@ def test_a_legacy_text_session_gives_each_region_only_its_neuroids():
                         'neuroid_id': ('neuroid', regions), 'region': ('neuroid', regions),
                         'layer': ('neuroid', [self.region_layer_mapping[r] for r in regions])})}
 
-    session = Session([], ['neural:early', 'neural:late'], settings={'legacy_text': ['a', 'b']})
+    session = Session([], ['neural:early', 'neural:late'])
+    session._settings = {'legacy_text': ['a', 'b']}         # as the legacy facade sets it
     LanguageModelAdapter(TwoRegions()).participate(session)
     assert sorted(event.channel for event in session.emitted) == ['neural:early', 'neural:late']
     for event in session.emitted:
