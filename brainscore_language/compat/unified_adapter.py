@@ -11,12 +11,9 @@ from typing import Any, Dict, Optional, Set
 
 from brainscore_core.contract import Subject, TaskContext
 from brainscore_core.streaming import StreamEvent
-from brainscore_core.streaming_helpers import (
-    demultiplex_neural_output,
-    drain_session_inputs,
-    drive_behavior_session,
-    drive_neural_session,
-    measurement_settings,
+from brainscore_core.streaming_helpers import drain_session_inputs
+from brainscore_core.session_drivers import (
+    demultiplex_neural_output, drive_behavior_session, drive_neural_session, measurement_settings,
 )
 
 
