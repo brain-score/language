@@ -1,0 +1,1466 @@
+schema_version: '2.0'
+domain: language
+benchmarks:
+  Pereira2018.243sentences-ridge:
+    common:
+      dataset: Pereira2018
+      benchmark_version: 1
+      date_added: 2026-05-18 (family 2022-08-20)
+      citation: Pereira et al. 2018, Nat Commun
+      citation_description: Pereira F, Lou B, Pritchett B, Ritter S, Gershman SJ,
+        Kanwisher N, Botvinick M, Fedorenko E (2018). Toward a universal decoder of
+        linguistic meaning from brain activation. Nature Communications 9:963.
+      doi: 10.1038/s41467-018-03068-4
+      benchmark_type: neural
+      benchmark_type_description: Neural (fMRI, sentence reading); model recorded
+        with RecordingType.fMRI at its language_system target; parent 'Pereira2018-linear'
+      data_public: 'yes'
+      data_public_description: 'Yes. Paper: deconvolved per-sentence images and labels
+        for experiments 1-3 released on OSF (https://osf.io/crwz7). Brain-Score: assembly
+        Pereira2018.language fetched without credentials from the public S3 bucket
+        brainscore-storage; packaged from re-processed per-sentence files (Pereira2018_Blank)
+        plus released stimulus metadata'
+      data_access:
+        recorded_data: public
+        stimulus_set: not_stated
+        brainscore_copy: public
+      data_normalized: 'no'
+      data_normalized_description: 'No extra normalization in Brain-Score: per-sentence
+        voxel responses used as packaged; unscaled CrossRegressedCorrelation (ScaledCrossRegressedCorrelation
+        not used); regressions fit an intercept. The paper''s own decoder mean-normalized
+        voxels across training stimuli'
+      metric_type: Ridge (GCV α), Pearson r, ceiled
+      metric_reference: Schrimpf et al. 2021 (PNAS)
+      summary: Adults read sentences in fMRI; models predict language-network voxel
+        responses per sentence.
+      summary_description: Adults in an MRI scanner silently read short encyclopedia-style
+        passages (and, in one set, narratives) one sentence at a time, and fMRI gave
+        one brain response per sentence. Brain-Score keeps voxels in each person's
+        language network. The 384-sentence and 243-sentence sets are separate benchmarks,
+        each with a ridge and an ordinary-regression version. A language model reads
+        the same passages, its activation for each sentence is mapped by regression
+        onto the voxels, and it is scored on predicting responses to held-out sentences,
+        relative to how well other people's brains predict each person.
+      overall_confidence: high
+    subjects:
+      species: human
+      number_of_subjects: 6
+      number_of_subjects_description: 'Paper: 6 participants did experiment 3 (243
+        sentences). Brain-Score: 6 subjects after dropna (inferred from six held-out-subject
+        voxel counts, 1316-1358, in the ridge-ceiling notebook)'
+      sex: 'Not stated (cohort: 7 of 16 female)'
+      age: 21–50 years (cohort; mean 27.7)
+      awake_or_anesthetized: awake
+      task_during_recording: Attentive sentence-by-sentence reading
+      task_during_recording_tags:
+      - reading
+    recording:
+      modality: fMRI BOLD, EPI (3 T)
+      field_strength: 3
+      field_strength_description: 3 T (whole-body Siemens Trio, 32-channel head coil;
+        MIT Martinos or Princeton Scully Center)
+      tr: 2
+      tr_description: 2000 ms functional EPI (TE 30 ms; 31 near-axial 4 mm slices,
+        2.1 x 2.1 mm in-plane, resampled to 2 mm isotropic); T1 structural TR 2530
+        ms
+      brain_region: language_network
+      brain_region_description: 'Language network. Brain-Score: voxels from the ''language''
+        atlas, top-10% selection (from90to100prcnt), filter strategies none/HminusE/FIXminusH,
+        re-processed Pereira2018_Blank files; model recorded at its language_system
+        layer(s). Paper''s decoder instead used the 5000 most informative voxels from
+        a whole-brain cortical mask (also compared networks incl. a bilateral language
+        network)'
+      hemisphere: Not stated
+      hemisphere_description: Not stated (Brain-Score language-atlas voxels; no hemisphere
+        filter in code)
+      hemisphere_brainscore: no selection
+      number_of_neurons_or_sites: 8031
+      number_of_neurons_or_sites_unit: voxels
+      number_of_neurons_or_sites_description: 8031 language voxels across 6 subjects
+        (1316, 1325, 1329, 1346, 1357, 1358 per subject); inferred from ridge-ceiling
+        notebook outputs, not asserted in a test
+    response_processing:
+      time_window: 4 s sentence GLM estimate
+      binning_sorting_normalization: N/A (fMRI); per-sentence GLM
+      binning_sorting_normalization_description: 'N/A (fMRI, no spikes). Preprocessing:
+        slice-timing, motion and bias-field correction, high-pass filter 100 s, registration
+        and resampling to 2 mm isotropic voxels, then per-sentence GLM. Brain-Score
+        adds only voxel selection and NaN-voxel removal.'
+    stimulus_presentation:
+      visual_degrees: Not stated
+      visual_degrees_description: Not stated (PsychToolbox font size 10, about 60
+        characters per line; sentences over 50 characters wrapped to 2-3 centered
+        lines). Brain-Score models receive text, not pixels.
+      visual_degrees_brainscore: text input
+      presentation_duration: 4000
+      presentation_duration_description: Each sentence shown 4 s, then 4 s fixation;
+        an extra 4 s fixation after each passage; 10 s fixation at start and end of
+        each run
+      repetitions_per_image: 3 per participant (243 sentences)
+      fixation_requirement: Not stated
+      fixation_requirement_description: Not stated (fixation periods between sentences,
+        no fixation requirement or eye tracking reported)
+    reliability:
+      repeats_and_coverage:
+        repetitions_per_stimulus: 3 per subject
+        repetitions_per_stimulus_brainscore: one
+        number_of_trials_total: '4374'
+        number_of_trials_total_brainscore: 243 sentences
+        number_of_stimuli_with_repeats: 243 of 243 sentences (×3)
+        number_of_trials_per_subject: 729 sentence presentations
+      noise:
+        noise_ceiling_method: Not stated (none reported)
+        noise_ceiling_method_description: None reported by the authors (paper evaluates
+          decoding accuracy, not a noise ceiling)
+        paper_reported_reliability: Not stated (rank acc. 0.76–0.79)
+        paper_reported_reliability_description: 'Not stated: no voxel or split-half
+          reliability reported. Only decoding results: mean rank accuracy 0.76 (exp.
+          2, 384 sentences) and 0.79 (exp. 3, 243 sentences), significant in all 8
+          and all 6 subjects'
+        signal_to_noise_ratio: Not stated
+      ceiling:
+        ceiling_value: 0.1337
+        ceiling_value_description: 0.1337 (precomputed ridge ceiling printed by compute_ridge_ceilings.ipynb;
+          loaded from S3 version r3xGy2REPZfE7h1oFSnsNg5Rml9R5Ulz)
+        ceiling_error: Not stated (95% bootstrap CI on S3)
+        ceiling_method: Subject-pool extrapolation (precomputed)
+        ceiling_method_description: Precomputed subject-pool extrapolation ceiling
+          (ExtrapolationCeiling), computed with ridge_pearsonr and group-by-topic
+          CV in compute_ridge_ceilings.ipynb, stored on S3 under Pereira2018.<exp>-ridge.
+          For k = 2..N subjects, 10 random subsets; in each, 5 held-out subjects are
+          predicted from the others' voxels with the benchmark's metric; per voxel,
+          v0(1-exp(-k/tau0)) fit to 100 bootstrap means; ceiling = median over voxels
+          of median v0
+        consistency_metric: Pearson r per voxel, cross-subject
+        correction: subject_extrapolation
+        correction_description: 'Extrapolation to infinitely many subjects: asymptote
+          v0 of exponential fit v0(1-exp(-k/tau0)), v0 bounded to [0,1]; no Spearman-Brown'
+        number_of_splits: null
+        number_of_splits_description: 'Ceiling: 10 GroupKFold folds per held-out-subject
+          fit; 10 subject subsets per subject count; 5 held-out subjects per subset;
+          100 bootstraps for the fit'
+        aggregation: Voxel median, split mean; layers averaged
+        unit_of_reliability: voxel
+        unit_of_reliability_description: Voxel (neuroid); estimated by predicting
+          held-out subjects from other subjects, with subjects as the resampled unit
+        reliability_threshold: None (failed-fit voxels skipped)
+        temporal: false
+        temporal_description: No (one static response per sentence)
+        ceiling_summary: Other subjects' voxels predict each subject via same regression,
+          extrapolated to unlimited subjects.
+        ceiling_summary_description: The ceiling measures how well other people's
+          voxel responses, passed through the same regression a model gets, predict
+          one person's voxels. Since this improves as more people are pooled, the
+          trend is extrapolated to an unlimited pool and the typical voxel's limit
+          is used; model scores are expressed as a fraction of it.
+      unit_inclusion_and_stability:
+        unit_inclusion_criteria: 'Language atlas top 10% (paper: 5000 voxels)'
+        unit_inclusion_criteria_description: 'Brain-Score: voxels in the language
+          atlas at the top-10% selection (atlas_selection_lower=90) with filter strategy
+          none/HminusE/FIXminusH; voxels/subjects lacking the chosen experiment dropped
+          (dropna over neuroids). Paper decoder: 5000 voxels most informative about
+          semantic vectors'
+        units_before_after_filtering: 13,553 → 8,031 voxels (BS)
+      session_structure:
+        session_structure: 3 sessions (~2 h), 24 runs
+        session_structure_description: 'Experiment 3: 3 scanning sessions of ~2 h,
+          24 runs (8 per full repetition); 9 passages per run (first 5 runs: 6 three-sentence
+          + 3 four-sentence, 296 s; last 3: 5 + 4, 304 s); passage-to-run assignment
+          and order randomized per participant and session'
+        drift_handling: 100 s high-pass, motion correction
+        subject_variability_handling: Voxels pooled in one regression
+      description:
+        what_limits_reliability: Three repeats per sentence, slow noisy BOLD, and
+          only 6–8 people per set.
+        what_limits_reliability_description: Each sentence was shown only three times
+          and sentence-level BOLD responses are slow and noisy; only 6-8 people did
+          each sentence set, and voxel responses differ between individuals. Together
+          these keep cross-person prediction, and hence the ceiling, low.
+    evaluation:
+      mapping_and_comparison:
+        mapping_method: Ridge (GCV α), last-token features
+        mapping_hyperparameters: RidgeGCVTorch, 7 alphas 0.001–1000, GCV
+        comparison_metric: Median voxel Pearson r / ceiling, clipped
+      data_splits:
+        cross_validation: 10-fold GroupKFold by story
+        split_unit: Topic (24 per experiment, GroupKFold)
+        stratification: None
+        train_test_overlap: none
+        train_test_overlap_description: No sentence, passage or topic shared between
+          train and test folds; same voxels and subjects in both
+    sources:
+      dataset_paper:
+        kind: paper
+        url: https://doi.org/10.1038/s41467-018-03068-4
+        citation: Pereira F, Lou B, Pritchett B, Ritter S, Gershman SJ, Kanwisher
+          N, Botvinick M, Fedorenko E (2018). Toward a universal decoder of linguistic
+          meaning from brain activation. Nature Communications 9:963.
+      benchmark_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/benchmarks/pereira2018
+        citation: Benchmark plugin code
+      data_packaging:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/data/pereira2018
+        citation: Data packaging
+      metric_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/metrics/linear_predictivity
+        citation: Metric code
+      brainscore_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language
+        citation: Shared Brain-Score helper code
+      repository_history:
+        kind: other
+        url: https://github.com/brain-score/language/commits/main/brainscore_language/benchmarks/pereira2018
+        citation: Commit history of the plugin
+      curation_workbook:
+        kind: unreviewed
+        citation: Brain-Score benchmark curation workbook, brainscore_language_benchmark_cards_compact_2026-11-30.xlsx
+    assertions:
+    - path: /common
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+      - repository_history
+    - path: /common/dataset
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/data_access
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/overall_confidence
+      status: probable
+      sources:
+      - curation_workbook
+      note: 'Computed: 53 High, 0 Medium, 6 Low of 59 applicable fields.'
+    - path: /common/stimulus_count
+      status: undocumented
+      sources:
+      - curation_workbook
+    - path: /subjects
+      status: verified
+      sources:
+      - dataset_paper
+    - path: /subjects/number_of_subjects
+      status: probable
+      sources:
+      - dataset_paper
+      - benchmark_code
+      note: 'Confidence lowered to Medium: value is inferred (e.g. from notebook output),
+        not stated directly.'
+    - path: /subjects/sex
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /recording
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /recording/hemisphere
+      status: undocumented
+      sources:
+      - data_packaging
+      note: 'Dissent: Bilateral (language network not split by hemisphere in Brain-Score
+        code; paper''s language map was bilateralized) | Not stated in Brain-Score
+        code; paper''s language network was bilateralized
+
+        Disagreement was: Two answers report the paper''s bilateralized language map
+        (no hemisphere filter in code); one says Not stated.
+
+        Reasons: Pereira 2018 Results p.7 describes a bilateralized language map,
+        but that map belongs to the paper''s network analysis; data_packaging.py:156-161
+        selects the ''language'' atlas with no hemisphere field, so ''Bilateral''
+        is not established for Brain-Score''s voxels.; Code (data_packaging.py:157-161)
+        applies no hemisphere filter; Pereira Results p.7 says the language-network
+        map used for the informative-voxel analysis was bilateralized.; Pereira Results
+        p.7 says the paper''s own language network map was bilateralized, but Brain-Score''s
+        language-atlas voxels come from separately re-processed files (data
+
+        Cross-check note: The bilateralized map is the paper''s Fig. 7 network definition;
+        that it matches Brain-Score''s ''language'' atlas is not stated.'
+    - path: /recording/number_of_neurons_or_sites
+      status: probable
+      sources:
+      - benchmark_code
+      note: 'Confidence lowered to Medium: value is inferred (e.g. from notebook output),
+        not stated directly.'
+    - path: /response_processing/time_window
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /response_processing/binning_sorting_normalization
+      status: probable
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /stimulus_presentation
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /stimulus_presentation/presentation_duration
+      status: verified
+      sources:
+      - dataset_paper
+    - path: /stimulus_presentation/repetitions_per_image
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /reliability
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+    - path: /reliability/noise/noise_ceiling_method
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/paper_reported_reliability
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/signal_to_noise_ratio
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/ceiling/ceiling_error
+      status: undocumented
+      sources:
+      - benchmark_code
+    - path: /evaluation
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+  Pereira2018.384sentences-ridge:
+    common:
+      dataset: Pereira2018
+      benchmark_version: 1
+      date_added: 2026-05-18 (family 2022-08-20)
+      citation: Pereira et al. 2018, Nat Commun
+      citation_description: Pereira F, Lou B, Pritchett B, Ritter S, Gershman SJ,
+        Kanwisher N, Botvinick M, Fedorenko E (2018). Toward a universal decoder of
+        linguistic meaning from brain activation. Nature Communications 9:963.
+      doi: 10.1038/s41467-018-03068-4
+      benchmark_type: neural
+      benchmark_type_description: Neural (fMRI, sentence reading); model recorded
+        with RecordingType.fMRI at its language_system target; parent 'Pereira2018-linear'
+      data_public: 'yes'
+      data_public_description: 'Yes. Paper: deconvolved per-sentence images and labels
+        for experiments 1-3 released on OSF (https://osf.io/crwz7). Brain-Score: assembly
+        Pereira2018.language fetched without credentials from the public S3 bucket
+        brainscore-storage; packaged from re-processed per-sentence files (Pereira2018_Blank)
+        plus released stimulus metadata'
+      data_access:
+        recorded_data: public
+        stimulus_set: not_stated
+        brainscore_copy: public
+      data_normalized: 'no'
+      data_normalized_description: 'No extra normalization in Brain-Score: per-sentence
+        voxel responses used as packaged; unscaled CrossRegressedCorrelation (ScaledCrossRegressedCorrelation
+        not used); regressions fit an intercept. The paper''s own decoder mean-normalized
+        voxels across training stimuli'
+      metric_type: Ridge (GCV α), Pearson r, ceiled
+      metric_reference: Schrimpf et al. 2021 (PNAS)
+      summary: Adults read sentences in fMRI; models predict language-network voxel
+        responses per sentence.
+      summary_description: Adults in an MRI scanner silently read short encyclopedia-style
+        passages (and, in one set, narratives) one sentence at a time, and fMRI gave
+        one brain response per sentence. Brain-Score keeps voxels in each person's
+        language network. The 384-sentence and 243-sentence sets are separate benchmarks,
+        each with a ridge and an ordinary-regression version. A language model reads
+        the same passages, its activation for each sentence is mapped by regression
+        onto the voxels, and it is scored on predicting responses to held-out sentences,
+        relative to how well other people's brains predict each person.
+      overall_confidence: high
+    subjects:
+      species: human
+      number_of_subjects: 8
+      number_of_subjects_description: 'Paper: 8 participants did experiment 2 (384
+        sentences). Brain-Score: per-experiment count not stated locally (subset of
+        the 10 assembly subjects with 384-sentence data)'
+      number_of_subjects_brainscore: Not stated
+      sex: 'Not stated (cohort: 7 of 16 female)'
+      age: 21–50 years (cohort; mean 27.7)
+      awake_or_anesthetized: awake
+      task_during_recording: Attentive sentence-by-sentence reading
+      task_during_recording_tags:
+      - reading
+    recording:
+      modality: fMRI BOLD, EPI (3 T)
+      field_strength: 3
+      field_strength_description: 3 T (whole-body Siemens Trio, 32-channel head coil;
+        MIT Martinos or Princeton Scully Center)
+      tr: 2
+      tr_description: 2000 ms functional EPI (TE 30 ms; 31 near-axial 4 mm slices,
+        2.1 x 2.1 mm in-plane, resampled to 2 mm isotropic); T1 structural TR 2530
+        ms
+      brain_region: language_network
+      brain_region_description: 'Language network. Brain-Score: voxels from the ''language''
+        atlas, top-10% selection (from90to100prcnt), filter strategies none/HminusE/FIXminusH,
+        re-processed Pereira2018_Blank files; model recorded at its language_system
+        layer(s). Paper''s decoder instead used the 5000 most informative voxels from
+        a whole-brain cortical mask (also compared networks incl. a bilateral language
+        network)'
+      hemisphere: Not stated
+      hemisphere_description: Not stated (Brain-Score language-atlas voxels; no hemisphere
+        filter in code)
+      hemisphere_brainscore: no selection
+      number_of_neurons_or_sites: 12155
+      number_of_neurons_or_sites_unit: voxels
+      number_of_neurons_or_sites_description: 12155 language voxels (384sentences
+        subset)
+    response_processing:
+      time_window: 4 s sentence GLM estimate
+      binning_sorting_normalization: N/A (fMRI); per-sentence GLM
+      binning_sorting_normalization_description: 'N/A (fMRI, no spikes). Preprocessing:
+        slice-timing, motion and bias-field correction, high-pass filter 100 s, registration
+        and resampling to 2 mm isotropic voxels, then per-sentence GLM. Brain-Score
+        adds only voxel selection and NaN-voxel removal.'
+    stimulus_presentation:
+      visual_degrees: Not stated
+      visual_degrees_description: Not stated (PsychToolbox font size 10, about 60
+        characters per line; sentences over 50 characters wrapped to 2-3 centered
+        lines). Brain-Score models receive text, not pixels.
+      visual_degrees_brainscore: text input
+      presentation_duration: 4000
+      presentation_duration_description: Each sentence shown 4 s, then 4 s fixation;
+        an extra 4 s fixation after each passage; 10 s fixation at start and end of
+        each run
+      repetitions_per_image: 3 per participant (384 sentences)
+      fixation_requirement: Not stated
+      fixation_requirement_description: Not stated (fixation periods between sentences,
+        no fixation requirement or eye tracking reported)
+    reliability:
+      repeats_and_coverage:
+        repetitions_per_stimulus: 3 per subject
+        repetitions_per_stimulus_brainscore: one
+        number_of_trials_total: '9216'
+        number_of_trials_total_brainscore: 384 sentences
+        number_of_stimuli_with_repeats: 384 of 384 sentences (×3)
+        number_of_trials_per_subject: 1152 sentence presentations
+      noise:
+        noise_ceiling_method: Not stated (none reported)
+        noise_ceiling_method_description: None reported by the authors (paper evaluates
+          decoding accuracy, not a noise ceiling)
+        paper_reported_reliability: Not stated (rank acc. 0.76–0.79)
+        paper_reported_reliability_description: 'Not stated: no voxel or split-half
+          reliability reported. Only decoding results: mean rank accuracy 0.76 (exp.
+          2, 384 sentences) and 0.79 (exp. 3, 243 sentences), significant in all 8
+          and all 6 subjects'
+        signal_to_noise_ratio: Not stated
+      ceiling:
+        ceiling_value: 0.1352
+        ceiling_value_description: 0.1352 (0.1352125; precomputed ridge ceiling printed
+          by compute_ridge_ceilings.ipynb; loaded from S3 version u1_f1sJvv9J8eVjWFfA4siHsFHH6rMc1)
+        ceiling_error: Not stated (95% bootstrap CI on S3)
+        ceiling_method: Subject-pool extrapolation (precomputed)
+        ceiling_method_description: Precomputed subject-pool extrapolation ceiling
+          (ExtrapolationCeiling), computed with ridge_pearsonr and group-by-topic
+          CV in compute_ridge_ceilings.ipynb, stored on S3 under Pereira2018.<exp>-ridge.
+          For k = 2..N subjects, 10 random subsets; in each, 5 held-out subjects are
+          predicted from the others' voxels with the benchmark's metric; per voxel,
+          v0(1-exp(-k/tau0)) fit to 100 bootstrap means; ceiling = median over voxels
+          of median v0
+        consistency_metric: Pearson r per voxel, cross-subject
+        correction: subject_extrapolation
+        correction_description: 'Extrapolation to infinitely many subjects: asymptote
+          v0 of exponential fit v0(1-exp(-k/tau0)), v0 bounded to [0,1]; no Spearman-Brown'
+        number_of_splits: null
+        number_of_splits_description: 'Ceiling: 10 GroupKFold folds per held-out-subject
+          fit; 10 subject subsets per subject count; 5 held-out subjects per subset;
+          100 bootstraps for the fit'
+        aggregation: Voxel median, split mean; layers averaged
+        unit_of_reliability: voxel
+        unit_of_reliability_description: Voxel (neuroid); estimated by predicting
+          held-out subjects from other subjects, with subjects as the resampled unit
+        reliability_threshold: None (failed-fit voxels skipped)
+        temporal: false
+        temporal_description: No (one static response per sentence)
+        ceiling_summary: Other subjects' voxels predict each subject via same regression,
+          extrapolated to unlimited subjects.
+        ceiling_summary_description: The ceiling measures how well other people's
+          voxel responses, passed through the same regression a model gets, predict
+          one person's voxels. Since this improves as more people are pooled, the
+          trend is extrapolated to an unlimited pool and the typical voxel's limit
+          is used; model scores are expressed as a fraction of it.
+      unit_inclusion_and_stability:
+        unit_inclusion_criteria: 'Language atlas top 10% (paper: 5000 voxels)'
+        unit_inclusion_criteria_description: 'Brain-Score: voxels in the language
+          atlas at the top-10% selection (atlas_selection_lower=90) with filter strategy
+          none/HminusE/FIXminusH; voxels/subjects lacking the chosen experiment dropped
+          (dropna over neuroids). Paper decoder: 5000 voxels most informative about
+          semantic vectors'
+        units_before_after_filtering: 13,553 voxels → Not stated
+      session_structure:
+        session_structure: 3 sessions (~2 h), 24 runs
+        session_structure_description: 'Experiment 2: 3 scanning sessions of ~2 h,
+          24 runs of 452 s (8 runs per full repetition); 12 four-sentence passages
+          per run; passage-to-run assignment and order randomized per participant
+          and session'
+        drift_handling: 100 s high-pass, motion correction
+        subject_variability_handling: Voxels pooled in one regression
+      description:
+        what_limits_reliability: Three repeats per sentence, slow noisy BOLD, and
+          only 6–8 people per set.
+        what_limits_reliability_description: Each sentence was shown only three times
+          and sentence-level BOLD responses are slow and noisy; only 6-8 people did
+          each sentence set, and voxel responses differ between individuals. Together
+          these keep cross-person prediction, and hence the ceiling, low.
+    evaluation:
+      mapping_and_comparison:
+        mapping_method: Ridge (GCV α), last-token features
+        mapping_hyperparameters: RidgeGCVTorch, 7 alphas 0.001–1000, GCV
+        comparison_metric: Median voxel Pearson r / ceiling, clipped
+      data_splits:
+        cross_validation: 10-fold GroupKFold by story
+        split_unit: Topic (24 per experiment, GroupKFold)
+        stratification: None
+        train_test_overlap: none
+        train_test_overlap_description: No sentence, passage or topic shared between
+          train and test folds; same voxels and subjects in both
+    sources:
+      dataset_paper:
+        kind: paper
+        url: https://doi.org/10.1038/s41467-018-03068-4
+        citation: Pereira F, Lou B, Pritchett B, Ritter S, Gershman SJ, Kanwisher
+          N, Botvinick M, Fedorenko E (2018). Toward a universal decoder of linguistic
+          meaning from brain activation. Nature Communications 9:963.
+      benchmark_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/benchmarks/pereira2018
+        citation: Benchmark plugin code
+      data_packaging:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/data/pereira2018
+        citation: Data packaging
+      metric_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/metrics/linear_predictivity
+        citation: Metric code
+      brainscore_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language
+        citation: Shared Brain-Score helper code
+      repository_history:
+        kind: other
+        url: https://github.com/brain-score/language/commits/main/brainscore_language/benchmarks/pereira2018
+        citation: Commit history of the plugin
+      curation_workbook:
+        kind: unreviewed
+        citation: Brain-Score benchmark curation workbook, brainscore_language_benchmark_cards_compact_2026-11-30.xlsx
+    assertions:
+    - path: /common
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+      - repository_history
+    - path: /common/dataset
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/data_access
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/overall_confidence
+      status: probable
+      sources:
+      - curation_workbook
+      note: 'Computed: 53 High, 0 Medium, 6 Low of 59 applicable fields.'
+    - path: /common/stimulus_count
+      status: undocumented
+      sources:
+      - curation_workbook
+    - path: /subjects
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /subjects/sex
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /recording
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /recording/hemisphere
+      status: undocumented
+      sources:
+      - data_packaging
+      note: 'Dissent: Bilateral (language network not split by hemisphere in Brain-Score
+        code; paper''s language map was bilateralized) | Not stated in Brain-Score
+        code; paper''s language network was bilateralized
+
+        Disagreement was: Two answers report the paper''s bilateralized language map
+        (no hemisphere filter in code); one says Not stated.
+
+        Reasons: Pereira 2018 Results p.7 describes a bilateralized language map,
+        but that map belongs to the paper''s network analysis; data_packaging.py:156-161
+        selects the ''language'' atlas with no hemisphere field, so ''Bilateral''
+        is not established for Brain-Score''s voxels.; Code (data_packaging.py:157-161)
+        applies no hemisphere filter; Pereira Results p.7 says the language-network
+        map used for the informative-voxel analysis was bilateralized.; Pereira Results
+        p.7 says the paper''s own language network map was bilateralized, but Brain-Score''s
+        language-atlas voxels come from separately re-processed files (data
+
+        Cross-check note: The bilateralized map is the paper''s Fig. 7 network definition;
+        that it matches Brain-Score''s ''language'' atlas is not stated.'
+    - path: /recording/number_of_neurons_or_sites
+      status: verified
+      sources:
+      - benchmark_code
+      note: 'Dissent: 12155 voxels (384sentences subset of the 13553), from ceiling
+        notebook outputs | Not stated locally (language voxels of subjects with 384-sentence
+        data; subset of 13,553)
+
+        Disagreement was: Two answers say the per-experiment voxel count is not stated
+        locally; one gives 12155 voxels.
+
+        Reasons: compute_ridge_ceilings.ipynb cell 7 output shows ''neuroid extrapolations
+        12155/12155'', and cell 12 shows the 384sentences-ridge ceiling raw with neuroid:
+        12155.; compute_ridge_ceilings.ipynb 384sentences output shows the ceiling
+        raw with ''neuroid: 12155'' and a 12155/12155 neuroid-extrapolation progress
+        bar.; compute_ridge_ceilings.ipynb outputs show ''neuroid extrapolations 12155/12155''
+        and the 384sentences ceiling raw as Score (neuroid: 12155).
+
+        Cross-check note: Count is of neuroids in the ceiling''s per-voxel output;
+        ceiling_packaging.py:166-168 skips voxels whose extrapolation fails, so the
+        384sentences data could have slightly more voxels (Medium confidence).'
+    - path: /response_processing/time_window
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /response_processing/binning_sorting_normalization
+      status: probable
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /stimulus_presentation
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /stimulus_presentation/presentation_duration
+      status: verified
+      sources:
+      - dataset_paper
+    - path: /stimulus_presentation/repetitions_per_image
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /reliability
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+    - path: /reliability/noise/noise_ceiling_method
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/paper_reported_reliability
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/signal_to_noise_ratio
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/ceiling/ceiling_error
+      status: undocumented
+      sources:
+      - benchmark_code
+      - brainscore_code
+      note: 'Dissent: Not stated (bootstrap 95% CI error_low/error_high stored in
+        S3 ceiling attributes; no number in local files) | error_low 0.0311, error_high
+        0.0236 (95% bootstrap CI distances from center; endpoint_x 10)
+
+        Disagreement was: Two answers say the ceiling error values are not in local
+        files; one gives error_low 0.0311, error_high 0.0236.
+
+        Reasons: The HTML output of compute_ridge_ceilings.ipynb cell 12 prints ceiling
+        attrs error_low 0.031089612530727007, error_high 0.02360051833257685 and endpoint_x
+        10.0 for Pereira2018.384sentences-ridge.; The 384sentences-ridge score output
+        in compute_ridge_ceilings.ipynb cell 12 prints ceiling attrs error_low 0.031089612530727007,
+        error_high 0.02360051833257685, endpoint_x 10.0.; The printed ceiling in compute_ridge_ceilings.ipynb
+        (oasm score cell) shows array(0.1352125) with error_low 0.031089612530727007,
+        error_high 0.02360051833257685, endpoint_x 10.0, identifier Pereira2018.384sentences-ridge.'
+    - path: /reliability/unit_inclusion_and_stability/units_before_after_filtering
+      status: verified
+      sources:
+      - benchmark_code
+      - data_packaging
+      note: "Dissent: 13553 voxels (10 subjects) before; 12155 voxels after dropping\
+        \ subjects without 384-sentence data | Brain-Score: 13,553 language-atlas\
+        \ voxels across 10 subjects (auditory atlas: 5,692); per-experiment numbers\
+        \ after dropna in per_id. Paper: 16 scanned subjects \nDisagreement was: Two\
+        \ answers give no post-selection count for 384 sentences (one says not stated);\
+        \ one gives 12155 voxels from the ceiling notebook.\nReasons: data/pereira2018/test.py:15\
+        \ gives 13553 voxels, and the notebook cells 7 and 9 progress bars show 12155\
+        \ and 8031 neuroid extrapolations for 384 and 243 sentences.; data/pereira2018/test.py:15\
+        \ asserts 13553 voxels; notebook progress bars show 8031 (243) and 12155 (384)\
+        \ neuroid extrapolations.; data/pereira2018/test.py:15 asserts 13553 voxels\
+        \ and notebook progress bars show 8031 (243sentences) and 12155 (384sentences)\
+        \ neuroid extrapolations.\nCross-check note: Post-selection counts are neuroids\
+        \ with ceiling extrapolations; voxels with failed fits would be skipped (ceiling_packaging.py:166-168)."
+    - path: /evaluation
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+  Pereira2018.243sentences-linear-shuffle:
+    common:
+      dataset: Pereira2018
+      benchmark_version: 1
+      date_added: 2026-05-18 (rename; added 2022-08-20)
+      citation: Pereira et al. 2018, Nat Commun
+      citation_description: Pereira F, Lou B, Pritchett B, Ritter S, Gershman SJ,
+        Kanwisher N, Botvinick M, Fedorenko E (2018). Toward a universal decoder of
+        linguistic meaning from brain activation. Nature Communications 9:963.
+      doi: 10.1038/s41467-018-03068-4
+      benchmark_type: neural
+      benchmark_type_description: Neural (fMRI, sentence reading); model recorded
+        with RecordingType.fMRI at its language_system target; parent 'Pereira2018-linear'
+      data_public: 'yes'
+      data_public_description: 'Yes. Paper: deconvolved per-sentence images and labels
+        for experiments 1-3 released on OSF (https://osf.io/crwz7). Brain-Score: assembly
+        Pereira2018.language fetched without credentials from the public S3 bucket
+        brainscore-storage; packaged from re-processed per-sentence files (Pereira2018_Blank)
+        plus released stimulus metadata'
+      data_access:
+        recorded_data: public
+        stimulus_set: not_stated
+        brainscore_copy: public
+      data_normalized: 'no'
+      data_normalized_description: 'No extra normalization in Brain-Score: per-sentence
+        voxel responses used as packaged; unscaled CrossRegressedCorrelation (ScaledCrossRegressedCorrelation
+        not used); regressions fit an intercept. The paper''s own decoder mean-normalized
+        voxels across training stimuli'
+      metric_type: OLS, Pearson r, ceiled
+      metric_reference: Schrimpf et al. 2021 (PNAS)
+      summary: Adults read sentences in fMRI; models predict language-network voxel
+        responses per sentence.
+      summary_description: Adults in an MRI scanner silently read short encyclopedia-style
+        passages (and, in one set, narratives) one sentence at a time, and fMRI gave
+        one brain response per sentence. Brain-Score keeps voxels in each person's
+        language network. The 384-sentence and 243-sentence sets are separate benchmarks,
+        each with a ridge and an ordinary-regression version. A language model reads
+        the same passages, its activation for each sentence is mapped by regression
+        onto the voxels, and it is scored on predicting responses to held-out sentences,
+        relative to how well other people's brains predict each person.
+      overall_confidence: high
+    subjects:
+      species: human
+      number_of_subjects: 6
+      number_of_subjects_description: 'Paper: 6 participants did experiment 3 (243
+        sentences). Brain-Score: 6 subjects after dropna (inferred from six held-out-subject
+        voxel counts, 1316-1358, in the ridge-ceiling notebook)'
+      sex: 'Not stated (cohort: 7 of 16 female)'
+      age: 21–50 years (cohort; mean 27.7)
+      awake_or_anesthetized: awake
+      task_during_recording: Attentive sentence-by-sentence reading
+      task_during_recording_tags:
+      - reading
+    recording:
+      modality: fMRI BOLD, EPI (3 T)
+      field_strength: 3
+      field_strength_description: 3 T (whole-body Siemens Trio, 32-channel head coil;
+        MIT Martinos or Princeton Scully Center)
+      tr: 2
+      tr_description: 2000 ms functional EPI (TE 30 ms; 31 near-axial 4 mm slices,
+        2.1 x 2.1 mm in-plane, resampled to 2 mm isotropic); T1 structural TR 2530
+        ms
+      brain_region: language_network
+      brain_region_description: 'Language network. Brain-Score: voxels from the ''language''
+        atlas, top-10% selection (from90to100prcnt), filter strategies none/HminusE/FIXminusH,
+        re-processed Pereira2018_Blank files; model recorded at its language_system
+        layer(s). Paper''s decoder instead used the 5000 most informative voxels from
+        a whole-brain cortical mask (also compared networks incl. a bilateral language
+        network)'
+      hemisphere: Not stated
+      hemisphere_description: Not stated (Brain-Score language-atlas voxels; no hemisphere
+        filter in code)
+      hemisphere_brainscore: no selection
+      number_of_neurons_or_sites: 8031
+      number_of_neurons_or_sites_unit: voxels
+      number_of_neurons_or_sites_description: 8031 language voxels across 6 subjects
+        (1316, 1325, 1329, 1346, 1357, 1358 per subject); inferred from ridge-ceiling
+        notebook outputs, not asserted in a test
+    response_processing:
+      time_window: 4 s sentence GLM estimate
+      binning_sorting_normalization: N/A (fMRI); per-sentence GLM
+      binning_sorting_normalization_description: 'N/A (fMRI, no spikes). Preprocessing:
+        slice-timing, motion and bias-field correction, high-pass filter 100 s, registration
+        and resampling to 2 mm isotropic voxels, then per-sentence GLM. Brain-Score
+        adds only voxel selection and NaN-voxel removal.'
+    stimulus_presentation:
+      visual_degrees: Not stated
+      visual_degrees_description: Not stated (PsychToolbox font size 10, about 60
+        characters per line; sentences over 50 characters wrapped to 2-3 centered
+        lines). Brain-Score models receive text, not pixels.
+      visual_degrees_brainscore: text input
+      presentation_duration: 4000
+      presentation_duration_description: Each sentence shown 4 s, then 4 s fixation;
+        an extra 4 s fixation after each passage; 10 s fixation at start and end of
+        each run
+      repetitions_per_image: 3 per participant (243 sentences)
+      fixation_requirement: Not stated
+      fixation_requirement_description: Not stated (fixation periods between sentences,
+        no fixation requirement or eye tracking reported)
+    reliability:
+      repeats_and_coverage:
+        repetitions_per_stimulus: 3 per subject
+        repetitions_per_stimulus_brainscore: one
+        number_of_trials_total: '4374'
+        number_of_trials_total_brainscore: 243 sentences
+        number_of_stimuli_with_repeats: 243 of 243 sentences (×3)
+        number_of_trials_per_subject: 729 sentence presentations
+      noise:
+        noise_ceiling_method: Not stated (none reported)
+        noise_ceiling_method_description: None reported by the authors (paper evaluates
+          decoding accuracy, not a noise ceiling)
+        paper_reported_reliability: Not stated (rank acc. 0.76–0.79)
+        paper_reported_reliability_description: 'Not stated: no voxel or split-half
+          reliability reported. Only decoding results: mean rank accuracy 0.76 (exp.
+          2, 384 sentences) and 0.79 (exp. 3, 243 sentences), significant in all 8
+          and all 6 subjects'
+        signal_to_noise_ratio: Not stated
+      ceiling:
+        ceiling_value: 0.35378928
+        ceiling_value_description: 0.35378928 (expected value in test_ceiling, abs
+          tolerance 0.0005)
+        ceiling_error: Not stated (95% bootstrap CI on S3)
+        ceiling_method: Subject-pool extrapolation (precomputed)
+        ceiling_method_description: Precomputed subject-pool extrapolation ceiling,
+          computed with linear_pearsonr and shuffle CV (ceiling_packaging.upload_ceiling)
+          and loaded from the legacy S3 identifier Pereira2018.<exp>-linear. For k
+          = 2..N subjects, 10 random subsets; in each, 5 held-out subjects are predicted
+          from the others' voxels; per voxel, v0(1-exp(-k/tau0)) fit to 100 bootstrap
+          means; ceiling = median over voxels of median v0
+        consistency_metric: Pearson r per voxel, cross-subject
+        correction: subject_extrapolation
+        correction_description: 'Extrapolation to infinitely many subjects: asymptote
+          v0 of exponential fit v0(1-exp(-k/tau0)), v0 bounded to [0,1]; no Spearman-Brown'
+        number_of_splits: null
+        number_of_splits_description: 'Ceiling: 10 ShuffleSplit splits per held-out-subject
+          fit; 10 subject subsets per subject count; 5 held-out subjects per subset;
+          100 bootstraps for the fit'
+        aggregation: Voxel median, split mean; layers averaged
+        unit_of_reliability: voxel
+        unit_of_reliability_description: Voxel (neuroid); estimated by predicting
+          held-out subjects from other subjects, with subjects as the resampled unit
+        reliability_threshold: None (failed-fit voxels skipped)
+        temporal: false
+        temporal_description: No (one static response per sentence)
+        ceiling_summary: Other subjects' voxels predict each subject via same regression,
+          extrapolated to unlimited subjects.
+        ceiling_summary_description: The ceiling measures how well other people's
+          voxel responses, passed through the same regression a model gets, predict
+          one person's voxels. Since this improves as more people are pooled, the
+          trend is extrapolated to an unlimited pool and the typical voxel's limit
+          is used; model scores are expressed as a fraction of it.
+      unit_inclusion_and_stability:
+        unit_inclusion_criteria: 'Language atlas top 10% (paper: 5000 voxels)'
+        unit_inclusion_criteria_description: 'Brain-Score: voxels in the language
+          atlas at the top-10% selection (atlas_selection_lower=90) with filter strategy
+          none/HminusE/FIXminusH; voxels/subjects lacking the chosen experiment dropped
+          (dropna over neuroids). Paper decoder: 5000 voxels most informative about
+          semantic vectors'
+        units_before_after_filtering: 13,553 → 8,031 voxels (BS)
+      session_structure:
+        session_structure: 3 sessions (~2 h), 24 runs
+        session_structure_description: 'Experiment 3: 3 scanning sessions of ~2 h,
+          24 runs (8 per full repetition); 9 passages per run (first 5 runs: 6 three-sentence
+          + 3 four-sentence, 296 s; last 3: 5 + 4, 304 s); passage-to-run assignment
+          and order randomized per participant and session'
+        drift_handling: 100 s high-pass, motion correction
+        subject_variability_handling: Voxels pooled in one regression
+      description:
+        what_limits_reliability: Three repeats per sentence, slow noisy BOLD, and
+          only 6–8 people per set.
+        what_limits_reliability_description: Each sentence was shown only three times
+          and sentence-level BOLD responses are slow and noisy; only 6-8 people did
+          each sentence set, and voxel responses differ between individuals. Together
+          these keep cross-person prediction, and hence the ceiling, low.
+    evaluation:
+      mapping_and_comparison:
+        mapping_method: OLS, last-token features
+        mapping_hyperparameters: LinearRegression, no regularization
+        comparison_metric: Median voxel Pearson r / ceiling, clipped
+      data_splits:
+        cross_validation: 10 shuffle splits, 90/10
+        split_unit: Sentence
+        stratification: None
+        train_test_overlap: partial
+        train_test_overlap_description: No sentence shared between train and test,
+          but sentences from the same passage and topic can fall in both (ungrouped
+          sentence-level ShuffleSplit)
+    sources:
+      dataset_paper:
+        kind: paper
+        url: https://doi.org/10.1038/s41467-018-03068-4
+        citation: Pereira F, Lou B, Pritchett B, Ritter S, Gershman SJ, Kanwisher
+          N, Botvinick M, Fedorenko E (2018). Toward a universal decoder of linguistic
+          meaning from brain activation. Nature Communications 9:963.
+      benchmark_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/benchmarks/pereira2018
+        citation: Benchmark plugin code
+      data_packaging:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/data/pereira2018
+        citation: Data packaging
+      metric_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/metrics/linear_predictivity
+        citation: Metric code
+      brainscore_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language
+        citation: Shared Brain-Score helper code
+      repository_history:
+        kind: other
+        url: https://github.com/brain-score/language/commits/main/brainscore_language/benchmarks/pereira2018
+        citation: Commit history of the plugin
+      curation_workbook:
+        kind: unreviewed
+        citation: Brain-Score benchmark curation workbook, brainscore_language_benchmark_cards_compact_2026-11-30.xlsx
+    assertions:
+    - path: /common
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+      - repository_history
+    - path: /common/dataset
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/data_access
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/overall_confidence
+      status: probable
+      sources:
+      - curation_workbook
+      note: 'Computed: 53 High, 0 Medium, 6 Low of 59 applicable fields.'
+    - path: /common/stimulus_count
+      status: undocumented
+      sources:
+      - curation_workbook
+    - path: /subjects
+      status: verified
+      sources:
+      - dataset_paper
+    - path: /subjects/number_of_subjects
+      status: probable
+      sources:
+      - dataset_paper
+      - benchmark_code
+      note: 'Confidence lowered to Medium: value is inferred (e.g. from notebook output),
+        not stated directly.'
+    - path: /subjects/sex
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /recording
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /recording/hemisphere
+      status: undocumented
+      sources:
+      - data_packaging
+      note: 'Dissent: Bilateral (language network not split by hemisphere in Brain-Score
+        code; paper''s language map was bilateralized) | Not stated in Brain-Score
+        code; paper''s language network was bilateralized
+
+        Disagreement was: Two answers report the paper''s bilateralized language map
+        (no hemisphere filter in code); one says Not stated.
+
+        Reasons: Pereira 2018 Results p.7 describes a bilateralized language map,
+        but that map belongs to the paper''s network analysis; data_packaging.py:156-161
+        selects the ''language'' atlas with no hemisphere field, so ''Bilateral''
+        is not established for Brain-Score''s voxels.; Code (data_packaging.py:157-161)
+        applies no hemisphere filter; Pereira Results p.7 says the language-network
+        map used for the informative-voxel analysis was bilateralized.; Pereira Results
+        p.7 says the paper''s own language network map was bilateralized, but Brain-Score''s
+        language-atlas voxels come from separately re-processed files (data
+
+        Cross-check note: The bilateralized map is the paper''s Fig. 7 network definition;
+        that it matches Brain-Score''s ''language'' atlas is not stated.'
+    - path: /recording/number_of_neurons_or_sites
+      status: probable
+      sources:
+      - benchmark_code
+      note: 'Confidence lowered to Medium: value is inferred (e.g. from notebook output),
+        not stated directly.'
+    - path: /response_processing/time_window
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /response_processing/binning_sorting_normalization
+      status: probable
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /stimulus_presentation
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /stimulus_presentation/presentation_duration
+      status: verified
+      sources:
+      - dataset_paper
+    - path: /stimulus_presentation/repetitions_per_image
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /reliability
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+    - path: /reliability/noise/noise_ceiling_method
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/paper_reported_reliability
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/signal_to_noise_ratio
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/ceiling/ceiling_error
+      status: undocumented
+      sources:
+      - benchmark_code
+    - path: /evaluation
+      status: verified
+      sources:
+      - benchmark_code
+      - metric_code
+      - brainscore_code
+  Pereira2018.384sentences-linear-shuffle:
+    common:
+      dataset: Pereira2018
+      benchmark_version: 1
+      date_added: 2026-05-18 (rename; added 2022-08-20)
+      citation: Pereira et al. 2018, Nat Commun
+      citation_description: Pereira F, Lou B, Pritchett B, Ritter S, Gershman SJ,
+        Kanwisher N, Botvinick M, Fedorenko E (2018). Toward a universal decoder of
+        linguistic meaning from brain activation. Nature Communications 9:963.
+      doi: 10.1038/s41467-018-03068-4
+      benchmark_type: neural
+      benchmark_type_description: Neural (fMRI, sentence reading); model recorded
+        with RecordingType.fMRI at its language_system target; parent 'Pereira2018-linear'
+      data_public: 'yes'
+      data_public_description: 'Yes. Paper: deconvolved per-sentence images and labels
+        for experiments 1-3 released on OSF (https://osf.io/crwz7). Brain-Score: assembly
+        Pereira2018.language fetched without credentials from the public S3 bucket
+        brainscore-storage; packaged from re-processed per-sentence files (Pereira2018_Blank)
+        plus released stimulus metadata'
+      data_access:
+        recorded_data: public
+        stimulus_set: not_stated
+        brainscore_copy: public
+      data_normalized: 'no'
+      data_normalized_description: 'No extra normalization in Brain-Score: per-sentence
+        voxel responses used as packaged; unscaled CrossRegressedCorrelation (ScaledCrossRegressedCorrelation
+        not used); regressions fit an intercept. The paper''s own decoder mean-normalized
+        voxels across training stimuli'
+      metric_type: OLS, Pearson r, ceiled
+      metric_reference: Schrimpf et al. 2021 (PNAS)
+      summary: Adults read sentences in fMRI; models predict language-network voxel
+        responses per sentence.
+      summary_description: Adults in an MRI scanner silently read short encyclopedia-style
+        passages (and, in one set, narratives) one sentence at a time, and fMRI gave
+        one brain response per sentence. Brain-Score keeps voxels in each person's
+        language network. The 384-sentence and 243-sentence sets are separate benchmarks,
+        each with a ridge and an ordinary-regression version. A language model reads
+        the same passages, its activation for each sentence is mapped by regression
+        onto the voxels, and it is scored on predicting responses to held-out sentences,
+        relative to how well other people's brains predict each person.
+      overall_confidence: high
+    subjects:
+      species: human
+      number_of_subjects: 8
+      number_of_subjects_description: 'Paper: 8 participants did experiment 2 (384
+        sentences). Brain-Score: per-experiment count not stated locally (subset of
+        the 10 assembly subjects with 384-sentence data)'
+      number_of_subjects_brainscore: Not stated
+      sex: 'Not stated (cohort: 7 of 16 female)'
+      age: 21–50 years (cohort; mean 27.7)
+      awake_or_anesthetized: awake
+      task_during_recording: Attentive sentence-by-sentence reading
+      task_during_recording_tags:
+      - reading
+    recording:
+      modality: fMRI BOLD, EPI (3 T)
+      field_strength: 3
+      field_strength_description: 3 T (whole-body Siemens Trio, 32-channel head coil;
+        MIT Martinos or Princeton Scully Center)
+      tr: 2
+      tr_description: 2000 ms functional EPI (TE 30 ms; 31 near-axial 4 mm slices,
+        2.1 x 2.1 mm in-plane, resampled to 2 mm isotropic); T1 structural TR 2530
+        ms
+      brain_region: language_network
+      brain_region_description: 'Language network. Brain-Score: voxels from the ''language''
+        atlas, top-10% selection (from90to100prcnt), filter strategies none/HminusE/FIXminusH,
+        re-processed Pereira2018_Blank files; model recorded at its language_system
+        layer(s). Paper''s decoder instead used the 5000 most informative voxels from
+        a whole-brain cortical mask (also compared networks incl. a bilateral language
+        network)'
+      hemisphere: Not stated
+      hemisphere_description: Not stated (Brain-Score language-atlas voxels; no hemisphere
+        filter in code)
+      hemisphere_brainscore: no selection
+      number_of_neurons_or_sites: 12155
+      number_of_neurons_or_sites_unit: voxels
+      number_of_neurons_or_sites_description: 12155 language voxels (384sentences
+        subset)
+    response_processing:
+      time_window: 4 s sentence GLM estimate
+      binning_sorting_normalization: N/A (fMRI); per-sentence GLM
+      binning_sorting_normalization_description: 'N/A (fMRI, no spikes). Preprocessing:
+        slice-timing, motion and bias-field correction, high-pass filter 100 s, registration
+        and resampling to 2 mm isotropic voxels, then per-sentence GLM. Brain-Score
+        adds only voxel selection and NaN-voxel removal.'
+    stimulus_presentation:
+      visual_degrees: Not stated
+      visual_degrees_description: Not stated (PsychToolbox font size 10, about 60
+        characters per line; sentences over 50 characters wrapped to 2-3 centered
+        lines). Brain-Score models receive text, not pixels.
+      visual_degrees_brainscore: text input
+      presentation_duration: 4000
+      presentation_duration_description: Each sentence shown 4 s, then 4 s fixation;
+        an extra 4 s fixation after each passage; 10 s fixation at start and end of
+        each run
+      repetitions_per_image: 3 per participant (384 sentences)
+      fixation_requirement: Not stated
+      fixation_requirement_description: Not stated (fixation periods between sentences,
+        no fixation requirement or eye tracking reported)
+    reliability:
+      repeats_and_coverage:
+        repetitions_per_stimulus: 3 per subject
+        repetitions_per_stimulus_brainscore: one
+        number_of_trials_total: '9216'
+        number_of_trials_total_brainscore: 384 sentences
+        number_of_stimuli_with_repeats: 384 of 384 sentences (×3)
+        number_of_trials_per_subject: 1152 sentence presentations
+      noise:
+        noise_ceiling_method: Not stated (none reported)
+        noise_ceiling_method_description: None reported by the authors (paper evaluates
+          decoding accuracy, not a noise ceiling)
+        paper_reported_reliability: Not stated (rank acc. 0.76–0.79)
+        paper_reported_reliability_description: 'Not stated: no voxel or split-half
+          reliability reported. Only decoding results: mean rank accuracy 0.76 (exp.
+          2, 384 sentences) and 0.79 (exp. 3, 243 sentences), significant in all 8
+          and all 6 subjects'
+        signal_to_noise_ratio: Not stated
+      ceiling:
+        ceiling_value: 0.36343748
+        ceiling_value_description: 0.36343748 (expected value in test_ceiling, abs
+          tolerance 0.0005)
+        ceiling_error: Not stated (95% bootstrap CI on S3)
+        ceiling_method: Subject-pool extrapolation (precomputed)
+        ceiling_method_description: Precomputed subject-pool extrapolation ceiling,
+          computed with linear_pearsonr and shuffle CV (ceiling_packaging.upload_ceiling)
+          and loaded from the legacy S3 identifier Pereira2018.<exp>-linear. For k
+          = 2..N subjects, 10 random subsets; in each, 5 held-out subjects are predicted
+          from the others' voxels; per voxel, v0(1-exp(-k/tau0)) fit to 100 bootstrap
+          means; ceiling = median over voxels of median v0
+        consistency_metric: Pearson r per voxel, cross-subject
+        correction: subject_extrapolation
+        correction_description: 'Extrapolation to infinitely many subjects: asymptote
+          v0 of exponential fit v0(1-exp(-k/tau0)), v0 bounded to [0,1]; no Spearman-Brown'
+        number_of_splits: null
+        number_of_splits_description: 'Ceiling: 10 ShuffleSplit splits per held-out-subject
+          fit; 10 subject subsets per subject count; 5 held-out subjects per subset;
+          100 bootstraps for the fit'
+        aggregation: Voxel median, split mean; layers averaged
+        unit_of_reliability: voxel
+        unit_of_reliability_description: Voxel (neuroid); estimated by predicting
+          held-out subjects from other subjects, with subjects as the resampled unit
+        reliability_threshold: None (failed-fit voxels skipped)
+        temporal: false
+        temporal_description: No (one static response per sentence)
+        ceiling_summary: Other subjects' voxels predict each subject via same regression,
+          extrapolated to unlimited subjects.
+        ceiling_summary_description: The ceiling measures how well other people's
+          voxel responses, passed through the same regression a model gets, predict
+          one person's voxels. Since this improves as more people are pooled, the
+          trend is extrapolated to an unlimited pool and the typical voxel's limit
+          is used; model scores are expressed as a fraction of it.
+      unit_inclusion_and_stability:
+        unit_inclusion_criteria: 'Language atlas top 10% (paper: 5000 voxels)'
+        unit_inclusion_criteria_description: 'Brain-Score: voxels in the language
+          atlas at the top-10% selection (atlas_selection_lower=90) with filter strategy
+          none/HminusE/FIXminusH; voxels/subjects lacking the chosen experiment dropped
+          (dropna over neuroids). Paper decoder: 5000 voxels most informative about
+          semantic vectors'
+        units_before_after_filtering: 13,553 voxels → Not stated
+      session_structure:
+        session_structure: 3 sessions (~2 h), 24 runs
+        session_structure_description: 'Experiment 2: 3 scanning sessions of ~2 h,
+          24 runs of 452 s (8 runs per full repetition); 12 four-sentence passages
+          per run; passage-to-run assignment and order randomized per participant
+          and session'
+        drift_handling: 100 s high-pass, motion correction
+        subject_variability_handling: Voxels pooled in one regression
+      description:
+        what_limits_reliability: Three repeats per sentence, slow noisy BOLD, and
+          only 6–8 people per set.
+        what_limits_reliability_description: Each sentence was shown only three times
+          and sentence-level BOLD responses are slow and noisy; only 6-8 people did
+          each sentence set, and voxel responses differ between individuals. Together
+          these keep cross-person prediction, and hence the ceiling, low.
+    evaluation:
+      mapping_and_comparison:
+        mapping_method: OLS, last-token features
+        mapping_hyperparameters: LinearRegression, no regularization
+        comparison_metric: Median voxel Pearson r / ceiling, clipped
+      data_splits:
+        cross_validation: 10 shuffle splits, 90/10
+        split_unit: Sentence
+        stratification: None
+        train_test_overlap: partial
+        train_test_overlap_description: No sentence shared between train and test,
+          but sentences from the same passage and topic can fall in both (ungrouped
+          sentence-level ShuffleSplit)
+    sources:
+      dataset_paper:
+        kind: paper
+        url: https://doi.org/10.1038/s41467-018-03068-4
+        citation: Pereira F, Lou B, Pritchett B, Ritter S, Gershman SJ, Kanwisher
+          N, Botvinick M, Fedorenko E (2018). Toward a universal decoder of linguistic
+          meaning from brain activation. Nature Communications 9:963.
+      benchmark_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/benchmarks/pereira2018
+        citation: Benchmark plugin code
+      data_packaging:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/data/pereira2018
+        citation: Data packaging
+      metric_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/metrics/linear_predictivity
+        citation: Metric code
+      brainscore_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language
+        citation: Shared Brain-Score helper code
+      repository_history:
+        kind: other
+        url: https://github.com/brain-score/language/commits/main/brainscore_language/benchmarks/pereira2018
+        citation: Commit history of the plugin
+      curation_workbook:
+        kind: unreviewed
+        citation: Brain-Score benchmark curation workbook, brainscore_language_benchmark_cards_compact_2026-11-30.xlsx
+    assertions:
+    - path: /common
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+      - repository_history
+    - path: /common/dataset
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/data_access
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/overall_confidence
+      status: probable
+      sources:
+      - curation_workbook
+      note: 'Computed: 53 High, 0 Medium, 6 Low of 59 applicable fields.'
+    - path: /common/stimulus_count
+      status: undocumented
+      sources:
+      - curation_workbook
+    - path: /subjects
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /subjects/sex
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /recording
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /recording/hemisphere
+      status: undocumented
+      sources:
+      - data_packaging
+      note: 'Dissent: Bilateral (language network not split by hemisphere in Brain-Score
+        code; paper''s language map was bilateralized) | Not stated in Brain-Score
+        code; paper''s language network was bilateralized
+
+        Disagreement was: Two answers report the paper''s bilateralized language map
+        (no hemisphere filter in code); one says Not stated.
+
+        Reasons: Pereira 2018 Results p.7 describes a bilateralized language map,
+        but that map belongs to the paper''s network analysis; data_packaging.py:156-161
+        selects the ''language'' atlas with no hemisphere field, so ''Bilateral''
+        is not established for Brain-Score''s voxels.; Code (data_packaging.py:157-161)
+        applies no hemisphere filter; Pereira Results p.7 says the language-network
+        map used for the informative-voxel analysis was bilateralized.; Pereira Results
+        p.7 says the paper''s own language network map was bilateralized, but Brain-Score''s
+        language-atlas voxels come from separately re-processed files (data
+
+        Cross-check note: The bilateralized map is the paper''s Fig. 7 network definition;
+        that it matches Brain-Score''s ''language'' atlas is not stated.'
+    - path: /recording/number_of_neurons_or_sites
+      status: verified
+      sources:
+      - benchmark_code
+      note: 'Dissent: 12155 voxels (384sentences subset of the 13553), from ceiling
+        notebook outputs | Not stated locally (language voxels of subjects with 384-sentence
+        data; subset of 13,553)
+
+        Disagreement was: Two answers say the per-experiment voxel count is not stated
+        locally; one gives 12155 voxels.
+
+        Reasons: compute_ridge_ceilings.ipynb cell 7 output shows ''neuroid extrapolations
+        12155/12155'', and cell 12 shows the 384sentences-ridge ceiling raw with neuroid:
+        12155.; compute_ridge_ceilings.ipynb 384sentences output shows the ceiling
+        raw with ''neuroid: 12155'' and a 12155/12155 neuroid-extrapolation progress
+        bar.; compute_ridge_ceilings.ipynb outputs show ''neuroid extrapolations 12155/12155''
+        and the 384sentences ceiling raw as Score (neuroid: 12155).
+
+        Cross-check note: Count is of neuroids in the ceiling''s per-voxel output;
+        ceiling_packaging.py:166-168 skips voxels whose extrapolation fails, so the
+        384sentences data could have slightly more voxels (Medium confidence).'
+    - path: /response_processing/time_window
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /response_processing/binning_sorting_normalization
+      status: probable
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /stimulus_presentation
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /stimulus_presentation/presentation_duration
+      status: verified
+      sources:
+      - dataset_paper
+    - path: /stimulus_presentation/repetitions_per_image
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /reliability
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+    - path: /reliability/noise/noise_ceiling_method
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/paper_reported_reliability
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/signal_to_noise_ratio
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/ceiling/ceiling_error
+      status: undocumented
+      sources:
+      - benchmark_code
+    - path: /reliability/unit_inclusion_and_stability/units_before_after_filtering
+      status: verified
+      sources:
+      - benchmark_code
+      - data_packaging
+      note: "Dissent: 13553 voxels (10 subjects) before; 12155 voxels after dropping\
+        \ subjects without 384-sentence data | Brain-Score: 13,553 language-atlas\
+        \ voxels across 10 subjects (auditory atlas: 5,692); per-experiment numbers\
+        \ after dropna in per_id. Paper: 16 scanned subjects \nDisagreement was: Two\
+        \ answers give no post-selection count for 384 sentences (one says not stated);\
+        \ one gives 12155 voxels from the ceiling notebook.\nReasons: data/pereira2018/test.py:15\
+        \ gives 13553 voxels, and the notebook cells 7 and 9 progress bars show 12155\
+        \ and 8031 neuroid extrapolations for 384 and 243 sentences.; data/pereira2018/test.py:15\
+        \ asserts 13553 voxels; notebook progress bars show 8031 (243) and 12155 (384)\
+        \ neuroid extrapolations.; data/pereira2018/test.py:15 asserts 13553 voxels\
+        \ and notebook progress bars show 8031 (243sentences) and 12155 (384sentences)\
+        \ neuroid extrapolations.\nCross-check note: Post-selection counts are neuroids\
+        \ with ceiling extrapolations; voxels with failed fits would be skipped (ceiling_packaging.py:166-168)."
+    - path: /evaluation
+      status: verified
+      sources:
+      - benchmark_code
+      - metric_code
+      - brainscore_code

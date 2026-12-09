@@ -1,0 +1,758 @@
+schema_version: '2.0'
+domain: language
+benchmarks:
+  Blank2014-ridge:
+    common:
+      dataset: Blank2014
+      benchmark_version: 1
+      date_added: 2026-05-18 (family 2023-08-08)
+      citation: Blank et al. 2014, J Neurophysiol
+      citation_description: Blank I, Kanwisher N, Fedorenko E (2014). A functional
+        dissociation between language and multiple-demand systems revealed in patterns
+        of BOLD signal fluctuations. J Neurophysiol 112(5):1105-1118.
+      doi: 10.1152/jn.00884.2013
+      benchmark_type: neural
+      benchmark_type_description: Neural (fMRI), story listening, fROI time courses;
+        language_system target; parent 'neural_language'
+      data_public: 'yes'
+      data_public_description: 'Paper: no data release described. Brain-Score: assembly
+        Blank2014.fROI (packaged from StoriesData_Dec2018) fetched without credentials
+        from the public S3 bucket brainscore-storage. Story texts are the public Natural
+        Stories corpus'
+      data_access:
+        recorded_data: not_stated
+        stimulus_set: not_stated
+        brainscore_copy: public
+      data_normalized: 'no'
+      data_normalized_description: 'No additional normalization in Brain-Score: preprocessed
+        BOLD time courses (paper: nuisance regression and band-pass) are averaged
+        over voxels within each fROI per subject and used as stored; no z-scoring;
+        regressions fit an intercept'
+      metric_type: Ridge (GCV α), Pearson r, ceiled
+      metric_reference: Schrimpf et al. 2021 (PNAS)
+      summary: Five listeners heard stories in fMRI; models predict time courses of
+        12 language regions.
+      summary_description: Adults in an fMRI scanner listened to spoken stories (8
+        Natural Stories texts in the Brain-Score data) while activity was sampled
+        every 2 s. For each of 5 listeners, the signal is averaged within 12 language
+        regions defined by a separate localizer. Brain-Score pairs each 2-s sample
+        with the words heard shortly before it, allowing a 4 s blood-flow delay. A
+        language model reads the same text in those chunks, a regression maps its
+        activations onto the 60 regional time courses, and the score is prediction
+        of held-out samples relative to how well other listeners predict each listener.
+      overall_confidence: high
+    subjects:
+      species: human
+      number_of_subjects: 10
+      number_of_subjects_description: 'Paper: 10 subjects in the story-comprehension
+        condition (18 in resting state; 22 with localizers). Brain-Score: 5 subjects
+        (UIDs 061, 085, 088, 090, 098) who heard all 8 stories in the Dec 2018 data'
+      number_of_subjects_brainscore: '5'
+      sex: 'Not stated (paper: 3 male, 7 female)'
+      age: 18–30 years
+      awake_or_anesthetized: awake
+      task_during_recording: Listening + comprehension questions
+      task_during_recording_tags:
+      - listening
+      - comprehension-questions
+    recording:
+      modality: fMRI BOLD, EPI (3 T)
+      field_strength: 3
+      field_strength_description: 3 T (whole-body Siemens Trio, 32-channel head coil)
+      tr: 2
+      tr_description: 2000 ms (TE 30 ms; 31 slices, 2.1 x 2.1 x 4 mm); Brain-Score
+        timepoints are 2 s snapshots
+      brain_region: language_network
+      brain_region_description: 'Subject-specific language fROIs (top 10% Sentences
+        > Nonwords voxels within group masks). Paper: 16 language fROIs (8 per hemisphere:
+        MidPostTemp, PostTemp, MidAntTemp, AntTemp, IFG, IFGOrb, MFG, AngG) plus 18
+        MD fROIs. Brain-Score: 12 language fROIs (LH/RH PostTemp, AntTemp, IFG, IFGorb,
+        MFG, AngG), threshold from90to100; model recorded at language_system layer(s)'
+      hemisphere: both
+      hemisphere_description: Both hemispheres (6 left + 6 right language fROIs in
+        Brain-Score; 8 + 8 in paper)
+      number_of_neurons_or_sites: 60
+      number_of_neurons_or_sites_unit: neuroids
+      number_of_neurons_or_sites_description: 60 neuroids = 5 subjects x 12 fROIs
+        (each the mean over the fROI's voxels)
+    response_processing:
+      time_window: 2 s TRs
+      time_window_brainscore: 4 s lag shift
+      binning_sorting_normalization: N/A (fMRI); band-passed BOLD, fROI-averaged
+      binning_sorting_normalization_description: 'N/A (fMRI). Paper: SPM5 motion correction,
+        4 mm FWHM smoothing; CONN regression of 5 white-matter PCs, CSF signal and
+        motion parameters/derivatives; band-pass 0.008-0.09 Hz; average over fROI
+        voxels. Brain-Score: uses preprocessed time series (StoriesData_Dec2018) and
+        averages voxels within each fROI.'
+    stimulus_presentation:
+      visual_degrees: 'N/A (auditory; BS: text input)'
+      visual_degrees_description: N/A (auditory presentation). Brain-Score models
+        receive the story text.
+      presentation_duration: null
+      presentation_duration_description: 'Natural speech rate; each story 4.5-6 min
+        (Brain-Score metadata: 4:30-6:30 without fixation). Texts match the Natural
+        Stories corpus (naturalistic_stories/all_stories.tok)'
+      repetitions_per_image: Not stated (apparently once)
+      fixation_requirement: N/A (auditory)
+      fixation_requirement_description: N/A (auditory presentation)
+    reliability:
+      repeats_and_coverage:
+        repetitions_per_stimulus: Not stated
+        repetitions_per_stimulus_brainscore: one per TR
+        number_of_trials_total: 4–6 stories per subject
+        number_of_trials_total_brainscore: 1317 TRs
+        number_of_stimuli_with_repeats: Not stated (no repeats described)
+        number_of_trials_per_subject: 4–6 stories
+        number_of_trials_per_subject_brainscore: 8 stories, 1317 TRs
+      noise:
+        noise_ceiling_method: Not stated (none for stories)
+        noise_ceiling_method_description: None reported for story time courses (paper
+          is an inter-region functional-correlation study); only localizer effects
+          were cross-validated (leave-one-run-out)
+        paper_reported_reliability: 'Localizer only: LH fROIs t(21) > 6.47'
+        paper_reported_reliability_description: 'Localizer reliability only (leave-one-run-out):
+          all LH language fROIs t(21) > 6.47, P < 1e-5; all RH language fROIs t(21)
+          > 2.70, P < 0.007. No reliability reported for story time courses'
+        signal_to_noise_ratio: Not stated
+      ceiling:
+        ceiling_value: 'Runtime only (dev commit: 0.1446, unconfirmed)'
+        ceiling_value_description: Not stated (computed at runtime). Commit 6650678
+          message reports 0.1446 for the Blank2014 ceiling under story GroupKFold
+          CV during development; not confirmed as the ridge ceiling.
+        ceiling_error: Runtime only (95% bootstrap CI)
+        ceiling_method: Subject-pool extrapolation, median neuroid
+        ceiling_method_description: 'Runtime subject-pool extrapolation ceiling (ExtrapolationCeiling,
+          subject_column=''subject_id''), computed when the benchmark is built: for
+          every combination of 2-5 subjects, each subject is held out and predicted
+          from the others'' fROIs with the ID''s metric; per neuroid, v0(1-exp(-k/tau0)),
+          v0 in [0,1], fit to 100 bootstrap means; median v0 per neuroid, then median
+          over the 60 neuroids'
+        consistency_metric: Pearson r per fROI, cross-subject
+        correction: subject_extrapolation
+        correction_description: Extrapolation to infinitely many subjects (asymptote
+          v0 of exponential fit, bounded [0,1]); no Spearman-Brown
+        number_of_splits: null
+        number_of_splits_description: 26 subject subsets (all combinations of 2-5
+          of 5 subjects), every subject held out within each, x 8 GroupKFold folds
+          by story per held-out fit; 100 bootstraps per neuroid
+        aggregation: Neuroid median, split mean; layers averaged
+        unit_of_reliability: froi
+        unit_of_reliability_description: fROI-by-subject neuroid (neuroid_id = subject_id.fROI_area),
+          estimated by held-out-subject prediction with subjects as the resampled
+          unit
+        reliability_threshold: None
+        temporal: false
+        temporal_description: No (TRs treated as independent presentations; no time-bin
+          dimension)
+        ceiling_summary: Other listeners' fROI time courses predict each listener;
+          extrapolated to unlimited listeners.
+        ceiling_summary_description: The ceiling measures how well one listener's
+          language-region time courses can be predicted from other listeners' with
+          the same regression a model gets, computed for growing groups and extrapolated
+          to an unlimited group; model scores are expressed as a fraction of the typical
+          region's limit.
+      unit_inclusion_and_stability:
+        unit_inclusion_criteria: Top 10% Sentences > Nonwords fROIs
+        unit_inclusion_criteria_description: 'Paper: fROI = top 10% of voxels by Sentences
+          > Nonwords t-value within each group mask; voxels shared by several fROIs
+          removed. Brain-Score: region ''language'' only, threshold from90to100, subjects
+          061/085/088/090/098 with 8 stories; fROIs with NaN time series skipped;
+          voxels averaged per fROI'
+        units_before_after_filtering: 16 fROIs/subject
+        units_before_after_filtering_brainscore: 12 × 5 = 60
+      session_structure:
+        session_structure: Localizers + 4–6 story runs; sessions not stated
+        session_structure_description: 'Localizer runs (language 2-4, MD 1-3) plus
+          story-listening runs: 4-6 stories of 4.5-6 min, each followed by 6 comprehension
+          questions; number of sessions not stated. Code assumes 8 s fixation before
+          story onset; metadata lists readers and per-story timing (302-422 s with
+          fixation)'
+        drift_handling: Band-pass 0.008–0.09 Hz, nuisance regressors
+        subject_variability_handling: fROIs pooled in one regression
+      description:
+        what_limits_reliability: Five listeners, each story heard once, slow 2 s BOLD
+          and fixed 4 s lag.
+        what_limits_reliability_description: Only five listeners, each story heard
+          once, slow and noisy BOLD sampled every 2 s, a fixed 4 s lag for aligning
+          words to scans, and averaging over whole regions all limit how consistent
+          the regional signals are across listeners.
+    evaluation:
+      mapping_and_comparison:
+        mapping_method: Ridge (GCV α), last-token features
+        mapping_hyperparameters: RidgeGCVTorch, 7 alphas 0.001–1000, GCV
+        comparison_metric: Median neuroid Pearson r / ceiling, clipped
+      data_splits:
+        cross_validation: 8-fold GroupKFold, leave-one-story-out
+        split_unit: Story (8 groups)
+        stratification: None
+        train_test_overlap: none
+        train_test_overlap_description: 'None: each story''s TRs are entirely in train
+          or test; same neuroids in both'
+    sources:
+      dataset_paper:
+        kind: paper
+        url: https://doi.org/10.1152/jn.00884.2013
+        citation: Blank I, Kanwisher N, Fedorenko E (2014). A functional dissociation
+          between language and multiple-demand systems revealed in patterns of BOLD
+          signal fluctuations. J Neurophysiol 112(5):1105-1118.
+      paper_futrell2018:
+        kind: paper
+        citation: Futrell 2018
+      benchmark_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/benchmarks/blank2014
+        citation: Benchmark plugin code
+      data_packaging:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/data/blank2014
+        citation: Data packaging
+      metric_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/metrics/linear_predictivity
+        citation: Metric code
+      brainscore_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language
+        citation: Shared Brain-Score helper code
+      repository_history:
+        kind: other
+        url: https://github.com/brain-score/language/commits/main/brainscore_language/benchmarks/blank2014
+        citation: Commit history of the plugin
+      curation_workbook:
+        kind: unreviewed
+        citation: Brain-Score benchmark curation workbook, brainscore_language_benchmark_cards_compact_2026-11-30.xlsx
+    assertions:
+    - path: /common
+      status: verified
+      sources:
+      - dataset_paper
+      - paper_futrell2018
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+      - repository_history
+    - path: /common/dataset
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/data_access
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/overall_confidence
+      status: probable
+      sources:
+      - curation_workbook
+      note: 'Computed: 51 High, 0 Medium, 6 Low of 57 applicable fields.'
+    - path: /common/stimulus_count
+      status: undocumented
+      sources:
+      - curation_workbook
+    - path: /subjects
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /subjects/sex
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /recording
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /response_processing/time_window
+      status: verified
+      sources:
+      - data_packaging
+    - path: /response_processing/binning_sorting_normalization
+      status: probable
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /stimulus_presentation
+      status: probable
+      sources:
+      - dataset_paper
+      - benchmark_code
+    - path: /stimulus_presentation/presentation_duration
+      status: verified
+      sources:
+      - dataset_paper
+      - paper_futrell2018
+      - data_packaging
+    - path: /stimulus_presentation/repetitions_per_image
+      status: undocumented
+      sources:
+      - dataset_paper
+      - paper_futrell2018
+      - data_packaging
+      note: 'Dissent: 1 (each story heard once; repetition not explicitly stated)
+        | Not stated (each story apparently heard once)
+
+        Disagreement was: Two answers say repetitions are not stated; one gives 1.
+
+        Reasons: Blank 2014 Methods ''Design'' gives 4-6 stories per subject and describes
+        no repeats; the code (data_packaging.py:450-479, test.py:9-21) confirms the
+        stimuli are Natural Stories texts.; Blank 2014 Methods ''Design'' describes
+        4-6 stories per subject and never states whether any story was repeated.;
+        Blank 2014 Methods ''Design'' says subjects listened to four to six stories
+        but never states whether any story was repeated, so the value is Not stated.'
+    - path: /reliability
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+    - path: /reliability/repeats_and_coverage/repetitions_per_stimulus
+      status: undocumented
+      sources:
+      - dataset_paper
+      - data_packaging
+      note: 'Dissent: 1 | Not stated (no repeats described); Brain-Score has one sample
+        per TR per subject
+
+        Disagreement was: Two answers say Not stated; one gives 1.
+
+        Reasons: Blank 2014 Methods never states how many times each story was heard;
+        data/blank2014/test.py:8 shows one response per TR fragment.; Blank 2014 Methods
+        report no repetition; data_packaging.py:482-502 yields one averaged sample
+        per TR per subject and fROI.; Paper Methods describe no repetition; data_packaging.py:482-502
+        averages voxels per fROI giving one sample per TR fragment per subject.'
+    - path: /reliability/repeats_and_coverage/number_of_stimuli_with_repeats
+      status: undocumented
+      sources:
+      - dataset_paper
+      note: 'Dissent: 0 (no stimulus repeated within subject) | Not stated (0 repeats
+        described)
+
+        Disagreement was: Two answers say Not stated; one gives 0.
+
+        Reasons: Blank 2014 Methods do not report repeated stimuli, so a count of
+        0 is an inference, not a reported value.; Blank 2014 Methods do not report
+        repetitions, so the number of repeated stimuli cannot be established.; Paper
+        Methods describe no repeated stories, so the count is not explicitly stated.'
+    - path: /reliability/noise/noise_ceiling_method
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/signal_to_noise_ratio
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/ceiling/ceiling_value
+      status: uncertain
+      sources:
+      - benchmark_code
+      - repository_history
+    - path: /reliability/ceiling/ceiling_error
+      status: uncertain
+      sources:
+      - benchmark_code
+    - path: /reliability/session_structure/session_structure
+      status: verified
+      sources:
+      - dataset_paper
+      note: "Dissent: Separate story runs, 4-6 stories per subject, 4.5-6 min each,\
+        \ with comprehension questions after each; code assumes 8 s of fixation before\
+        \ story onset | Paper: one scan session with 4-6 stories per subject, each\
+        \ followed by 6 questions; stories recorded by two speakers (one man, one\
+        \ woman). Brain-Score metadata \nDisagreement was: Two answers give no session\
+        \ count (one says it is not stated); one says all stories were in one scan\
+        \ session.\nReasons: Blank 2014 Methods 'Design' describe localizer runs and\
+        \ 4-6 story runs of 4.5-6 min, each followed by 6 questions, but give no session\
+        \ count, so option 1's 'one session' is unsupported.; Blank 2014 Methods describe\
+        \ localizer runs (language 2-4, MD 1-3) and 4-6 story runs with 6 questions\
+        \ each but never give a session count, so my 'one scan session' was unsupported.;\
+        \ Paper Methods 'Design' gives localizer run counts and 4-6 stories of 4.5-6\
+        \ min with six questions each, but no number of scan sessions (no 'session'\
+        \ wording in the Methods text), so option 1's single-session claim is unsupported.\n\
+        Cross-check note: Could add that Brain-Score assumes 8 s of fixation before\
+        \ story onset (data_packaging.py:195)."
+    - path: /evaluation
+      status: verified
+      sources:
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+  Blank2014-linear-shuffle:
+    common:
+      dataset: Blank2014
+      benchmark_version: 1
+      date_added: 2026-05-18 (rename; added 2023-08-08)
+      citation: Blank et al. 2014, J Neurophysiol
+      citation_description: Blank I, Kanwisher N, Fedorenko E (2014). A functional
+        dissociation between language and multiple-demand systems revealed in patterns
+        of BOLD signal fluctuations. J Neurophysiol 112(5):1105-1118.
+      doi: 10.1152/jn.00884.2013
+      benchmark_type: neural
+      benchmark_type_description: Neural (fMRI), story listening, fROI time courses;
+        language_system target; parent 'neural_language'
+      data_public: 'yes'
+      data_public_description: 'Paper: no data release described. Brain-Score: assembly
+        Blank2014.fROI (packaged from StoriesData_Dec2018) fetched without credentials
+        from the public S3 bucket brainscore-storage. Story texts are the public Natural
+        Stories corpus'
+      data_access:
+        recorded_data: not_stated
+        stimulus_set: not_stated
+        brainscore_copy: public
+      data_normalized: 'no'
+      data_normalized_description: 'No additional normalization in Brain-Score: preprocessed
+        BOLD time courses (paper: nuisance regression and band-pass) are averaged
+        over voxels within each fROI per subject and used as stored; no z-scoring;
+        regressions fit an intercept'
+      metric_type: OLS, Pearson r, ceiled
+      metric_reference: Schrimpf et al. 2021 (PNAS)
+      summary: Five listeners heard stories in fMRI; models predict time courses of
+        12 language regions.
+      summary_description: Adults in an fMRI scanner listened to spoken stories (8
+        Natural Stories texts in the Brain-Score data) while activity was sampled
+        every 2 s. For each of 5 listeners, the signal is averaged within 12 language
+        regions defined by a separate localizer. Brain-Score pairs each 2-s sample
+        with the words heard shortly before it, allowing a 4 s blood-flow delay. A
+        language model reads the same text in those chunks, a regression maps its
+        activations onto the 60 regional time courses, and the score is prediction
+        of held-out samples relative to how well other listeners predict each listener.
+      overall_confidence: high
+    subjects:
+      species: human
+      number_of_subjects: 10
+      number_of_subjects_description: 'Paper: 10 subjects in the story-comprehension
+        condition (18 in resting state; 22 with localizers). Brain-Score: 5 subjects
+        (UIDs 061, 085, 088, 090, 098) who heard all 8 stories in the Dec 2018 data'
+      number_of_subjects_brainscore: '5'
+      sex: 'Not stated (paper: 3 male, 7 female)'
+      age: 18–30 years
+      awake_or_anesthetized: awake
+      task_during_recording: Listening + comprehension questions
+      task_during_recording_tags:
+      - listening
+      - comprehension-questions
+    recording:
+      modality: fMRI BOLD, EPI (3 T)
+      field_strength: 3
+      field_strength_description: 3 T (whole-body Siemens Trio, 32-channel head coil)
+      tr: 2
+      tr_description: 2000 ms (TE 30 ms; 31 slices, 2.1 x 2.1 x 4 mm); Brain-Score
+        timepoints are 2 s snapshots
+      brain_region: language_network
+      brain_region_description: 'Subject-specific language fROIs (top 10% Sentences
+        > Nonwords voxels within group masks). Paper: 16 language fROIs (8 per hemisphere:
+        MidPostTemp, PostTemp, MidAntTemp, AntTemp, IFG, IFGOrb, MFG, AngG) plus 18
+        MD fROIs. Brain-Score: 12 language fROIs (LH/RH PostTemp, AntTemp, IFG, IFGorb,
+        MFG, AngG), threshold from90to100; model recorded at language_system layer(s)'
+      hemisphere: both
+      hemisphere_description: Both hemispheres (6 left + 6 right language fROIs in
+        Brain-Score; 8 + 8 in paper)
+      number_of_neurons_or_sites: 60
+      number_of_neurons_or_sites_unit: neuroids
+      number_of_neurons_or_sites_description: 60 neuroids = 5 subjects x 12 fROIs
+        (each the mean over the fROI's voxels)
+    response_processing:
+      time_window: 2 s TRs
+      time_window_brainscore: 4 s lag shift
+      binning_sorting_normalization: N/A (fMRI); band-passed BOLD, fROI-averaged
+      binning_sorting_normalization_description: 'N/A (fMRI). Paper: SPM5 motion correction,
+        4 mm FWHM smoothing; CONN regression of 5 white-matter PCs, CSF signal and
+        motion parameters/derivatives; band-pass 0.008-0.09 Hz; average over fROI
+        voxels. Brain-Score: uses preprocessed time series (StoriesData_Dec2018) and
+        averages voxels within each fROI.'
+    stimulus_presentation:
+      visual_degrees: 'N/A (auditory; BS: text input)'
+      visual_degrees_description: N/A (auditory presentation). Brain-Score models
+        receive the story text.
+      presentation_duration: null
+      presentation_duration_description: 'Natural speech rate; each story 4.5-6 min
+        (Brain-Score metadata: 4:30-6:30 without fixation). Texts match the Natural
+        Stories corpus (naturalistic_stories/all_stories.tok)'
+      repetitions_per_image: Not stated (apparently once)
+      fixation_requirement: N/A (auditory)
+      fixation_requirement_description: N/A (auditory presentation)
+    reliability:
+      repeats_and_coverage:
+        repetitions_per_stimulus: Not stated
+        repetitions_per_stimulus_brainscore: one per TR
+        number_of_trials_total: 4–6 stories per subject
+        number_of_trials_total_brainscore: 1317 TRs
+        number_of_stimuli_with_repeats: Not stated (no repeats described)
+        number_of_trials_per_subject: 4–6 stories
+        number_of_trials_per_subject_brainscore: 8 stories, 1317 TRs
+      noise:
+        noise_ceiling_method: Not stated (none for stories)
+        noise_ceiling_method_description: None reported for story time courses (paper
+          is an inter-region functional-correlation study); only localizer effects
+          were cross-validated (leave-one-run-out)
+        paper_reported_reliability: 'Localizer only: LH fROIs t(21) > 6.47'
+        paper_reported_reliability_description: 'Localizer reliability only (leave-one-run-out):
+          all LH language fROIs t(21) > 6.47, P < 1e-5; all RH language fROIs t(21)
+          > 2.70, P < 0.007. No reliability reported for story time courses'
+        signal_to_noise_ratio: Not stated
+      ceiling:
+        ceiling_value: 0.21026591
+        ceiling_value_description: 0.21026591 (expected value in test_ceiling, abs
+          tolerance 0.0005; computed at runtime)
+        ceiling_error: Runtime only (95% bootstrap CI)
+        ceiling_method: Subject-pool extrapolation, median neuroid
+        ceiling_method_description: 'Runtime subject-pool extrapolation ceiling (ExtrapolationCeiling,
+          subject_column=''subject_id''), computed when the benchmark is built: for
+          every combination of 2-5 subjects, each subject is held out and predicted
+          from the others'' fROIs with the ID''s metric; per neuroid, v0(1-exp(-k/tau0)),
+          v0 in [0,1], fit to 100 bootstrap means; median v0 per neuroid, then median
+          over the 60 neuroids'
+        consistency_metric: Pearson r per fROI, cross-subject
+        correction: subject_extrapolation
+        correction_description: Extrapolation to infinitely many subjects (asymptote
+          v0 of exponential fit, bounded [0,1]); no Spearman-Brown
+        number_of_splits: null
+        number_of_splits_description: 26 subject subsets (all combinations of 2-5
+          of 5 subjects), every subject held out within each, x 10 ShuffleSplits (90/10)
+          per held-out fit; 100 bootstraps per neuroid
+        aggregation: Neuroid median, split mean; layers averaged
+        unit_of_reliability: froi
+        unit_of_reliability_description: fROI-by-subject neuroid (neuroid_id = subject_id.fROI_area),
+          estimated by held-out-subject prediction with subjects as the resampled
+          unit
+        reliability_threshold: None
+        temporal: false
+        temporal_description: No (TRs treated as independent presentations; no time-bin
+          dimension)
+        ceiling_summary: Other listeners' fROI time courses predict each listener;
+          extrapolated to unlimited listeners.
+        ceiling_summary_description: The ceiling measures how well one listener's
+          language-region time courses can be predicted from other listeners' with
+          the same regression a model gets, computed for growing groups and extrapolated
+          to an unlimited group; model scores are expressed as a fraction of the typical
+          region's limit.
+      unit_inclusion_and_stability:
+        unit_inclusion_criteria: Top 10% Sentences > Nonwords fROIs
+        unit_inclusion_criteria_description: 'Paper: fROI = top 10% of voxels by Sentences
+          > Nonwords t-value within each group mask; voxels shared by several fROIs
+          removed. Brain-Score: region ''language'' only, threshold from90to100, subjects
+          061/085/088/090/098 with 8 stories; fROIs with NaN time series skipped;
+          voxels averaged per fROI'
+        units_before_after_filtering: 16 fROIs/subject
+        units_before_after_filtering_brainscore: 12 × 5 = 60
+      session_structure:
+        session_structure: Localizers + 4–6 story runs; sessions not stated
+        session_structure_description: 'Localizer runs (language 2-4, MD 1-3) plus
+          story-listening runs: 4-6 stories of 4.5-6 min, each followed by 6 comprehension
+          questions; number of sessions not stated. Code assumes 8 s fixation before
+          story onset; metadata lists readers and per-story timing (302-422 s with
+          fixation)'
+        drift_handling: Band-pass 0.008–0.09 Hz, nuisance regressors
+        subject_variability_handling: fROIs pooled in one regression
+      description:
+        what_limits_reliability: Five listeners, each story heard once, slow 2 s BOLD
+          and fixed 4 s lag.
+        what_limits_reliability_description: Only five listeners, each story heard
+          once, slow and noisy BOLD sampled every 2 s, a fixed 4 s lag for aligning
+          words to scans, and averaging over whole regions all limit how consistent
+          the regional signals are across listeners.
+    evaluation:
+      mapping_and_comparison:
+        mapping_method: OLS, last-token features
+        mapping_hyperparameters: LinearRegression, no regularization
+        comparison_metric: Median neuroid Pearson r / ceiling, clipped
+      data_splits:
+        cross_validation: 10 shuffle splits, 90/10
+        split_unit: TR text fragment (1,317)
+        stratification: None
+        train_test_overlap: partial
+        train_test_overlap_description: No TR in both train and test, but neighboring
+          TRs of the same story fall on both sides (ungrouped ShuffleSplit), so autocorrelated
+          BOLD and shared context can leak across the split
+    sources:
+      dataset_paper:
+        kind: paper
+        url: https://doi.org/10.1152/jn.00884.2013
+        citation: Blank I, Kanwisher N, Fedorenko E (2014). A functional dissociation
+          between language and multiple-demand systems revealed in patterns of BOLD
+          signal fluctuations. J Neurophysiol 112(5):1105-1118.
+      paper_futrell2018:
+        kind: paper
+        citation: Futrell 2018
+      benchmark_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/benchmarks/blank2014
+        citation: Benchmark plugin code
+      data_packaging:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/data/blank2014
+        citation: Data packaging
+      metric_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/metrics/linear_predictivity
+        citation: Metric code
+      brainscore_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language
+        citation: Shared Brain-Score helper code
+      repository_history:
+        kind: other
+        url: https://github.com/brain-score/language/commits/main/brainscore_language/benchmarks/blank2014
+        citation: Commit history of the plugin
+      curation_workbook:
+        kind: unreviewed
+        citation: Brain-Score benchmark curation workbook, brainscore_language_benchmark_cards_compact_2026-11-30.xlsx
+    assertions:
+    - path: /common
+      status: verified
+      sources:
+      - dataset_paper
+      - paper_futrell2018
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+      - repository_history
+    - path: /common/dataset
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/data_access
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/overall_confidence
+      status: probable
+      sources:
+      - curation_workbook
+      note: 'Computed: 52 High, 0 Medium, 5 Low of 57 applicable fields.'
+    - path: /common/stimulus_count
+      status: undocumented
+      sources:
+      - curation_workbook
+    - path: /subjects
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /subjects/sex
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /recording
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /response_processing/time_window
+      status: verified
+      sources:
+      - data_packaging
+    - path: /response_processing/binning_sorting_normalization
+      status: probable
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /stimulus_presentation
+      status: probable
+      sources:
+      - dataset_paper
+      - benchmark_code
+    - path: /stimulus_presentation/presentation_duration
+      status: verified
+      sources:
+      - dataset_paper
+      - paper_futrell2018
+      - data_packaging
+    - path: /stimulus_presentation/repetitions_per_image
+      status: undocumented
+      sources:
+      - dataset_paper
+      - paper_futrell2018
+      - data_packaging
+      note: 'Dissent: 1 (each story heard once; repetition not explicitly stated)
+        | Not stated (each story apparently heard once)
+
+        Disagreement was: Two answers say repetitions are not stated; one gives 1.
+
+        Reasons: Blank 2014 Methods ''Design'' gives 4-6 stories per subject and describes
+        no repeats; the code (data_packaging.py:450-479, test.py:9-21) confirms the
+        stimuli are Natural Stories texts.; Blank 2014 Methods ''Design'' describes
+        4-6 stories per subject and never states whether any story was repeated.;
+        Blank 2014 Methods ''Design'' says subjects listened to four to six stories
+        but never states whether any story was repeated, so the value is Not stated.'
+    - path: /reliability
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+    - path: /reliability/repeats_and_coverage/repetitions_per_stimulus
+      status: undocumented
+      sources:
+      - dataset_paper
+      - data_packaging
+      note: 'Dissent: 1 | Not stated (no repeats described); Brain-Score has one sample
+        per TR per subject
+
+        Disagreement was: Two answers say Not stated; one gives 1.
+
+        Reasons: Blank 2014 Methods never states how many times each story was heard;
+        data/blank2014/test.py:8 shows one response per TR fragment.; Blank 2014 Methods
+        report no repetition; data_packaging.py:482-502 yields one averaged sample
+        per TR per subject and fROI.; Paper Methods describe no repetition; data_packaging.py:482-502
+        averages voxels per fROI giving one sample per TR fragment per subject.'
+    - path: /reliability/repeats_and_coverage/number_of_stimuli_with_repeats
+      status: undocumented
+      sources:
+      - dataset_paper
+      note: 'Dissent: 0 (no stimulus repeated within subject) | Not stated (0 repeats
+        described)
+
+        Disagreement was: Two answers say Not stated; one gives 0.
+
+        Reasons: Blank 2014 Methods do not report repeated stimuli, so a count of
+        0 is an inference, not a reported value.; Blank 2014 Methods do not report
+        repetitions, so the number of repeated stimuli cannot be established.; Paper
+        Methods describe no repeated stories, so the count is not explicitly stated.'
+    - path: /reliability/noise/noise_ceiling_method
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/signal_to_noise_ratio
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/ceiling/ceiling_error
+      status: uncertain
+      sources:
+      - benchmark_code
+    - path: /reliability/session_structure/session_structure
+      status: verified
+      sources:
+      - dataset_paper
+      note: "Dissent: Separate story runs, 4-6 stories per subject, 4.5-6 min each,\
+        \ with comprehension questions after each; code assumes 8 s of fixation before\
+        \ story onset | Paper: one scan session with 4-6 stories per subject, each\
+        \ followed by 6 questions; stories recorded by two speakers (one man, one\
+        \ woman). Brain-Score metadata \nDisagreement was: Two answers give no session\
+        \ count (one says it is not stated); one says all stories were in one scan\
+        \ session.\nReasons: Blank 2014 Methods 'Design' describe localizer runs and\
+        \ 4-6 story runs of 4.5-6 min, each followed by 6 questions, but give no session\
+        \ count, so option 1's 'one session' is unsupported.; Blank 2014 Methods describe\
+        \ localizer runs (language 2-4, MD 1-3) and 4-6 story runs with 6 questions\
+        \ each but never give a session count, so my 'one scan session' was unsupported.;\
+        \ Paper Methods 'Design' gives localizer run counts and 4-6 stories of 4.5-6\
+        \ min with six questions each, but no number of scan sessions (no 'session'\
+        \ wording in the Methods text), so option 1's single-session claim is unsupported.\n\
+        Cross-check note: Could add that Brain-Score assumes 8 s of fixation before\
+        \ story onset (data_packaging.py:195)."
+    - path: /evaluation
+      status: verified
+      sources:
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
