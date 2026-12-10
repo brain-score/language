@@ -1,0 +1,663 @@
+schema_version: '2.0'
+domain: language
+benchmarks:
+  Fedorenko2016-ridge:
+    common:
+      dataset: Fedorenko2016
+      benchmark_version: 3
+      date_added: 2025-03-13 (data 2022-08-20)
+      citation: Fedorenko et al. 2016, PNAS
+      citation_description: Fedorenko E, Scott TL, Brunner P, Coon WG, Pritchett B,
+        Schalk G, Kanwisher N (2016). Neural correlate of the construction of sentence
+        meaning. PNAS 113(41):E6256-E6262.
+      doi: 10.1073/pnas.1612132113
+      benchmark_type: neural
+      benchmark_type_description: Neural (ECoG high-gamma), word-by-word reading of
+        8-word sentences; model recorded with RecordingType.ECoG at its language_system
+        target; parent 'neural_language'
+      data_public: 'yes'
+      data_public_description: 'Paper: no data release described. Brain-Score: assembly
+        Fedorenko2016.language (packaged from ecog-Fedorenko2016/*g_lang_v3.mat) fetched
+        without credentials from the public S3 bucket brainscore-storage'
+      data_access:
+        recorded_data: not_stated
+        stimulus_set: not_stated
+        brainscore_copy: public
+      data_normalized: Not stated (packaged values; BS adds none)
+      data_normalized_description: Not stated for the packaged per-word high-gamma
+        values (preprocessing of the .mat file undocumented in code); Brain-Score
+        applies no further normalization, and regressions fit an intercept
+      metric_type: Ridge (GCV α), Pearson r, ceiled
+      metric_reference: Schrimpf et al. 2021 (not cited in code)
+      summary: Epilepsy patients read sentences word by word; models predict high-gamma
+        at 97 electrodes.
+      summary_description: 'Epilepsy patients with electrodes on the brain surface
+        read eight-word sentences shown one word at a time while high-gamma electrical
+        activity was recorded. Brain-Score uses only the real-sentence condition:
+        52 sentences, one response per word, at 97 language-responsive electrodes
+        from 5 patients. A language model reads each sentence word by word, a regression
+        maps its activations onto the electrode responses, and the model is scored
+        on predicting held-out responses, relative to how well other patients'' electrodes
+        predict each patient.'
+      overall_confidence: high
+    subjects:
+      species: human
+      species_description: Human (patients with intractable epilepsy)
+      number_of_subjects: 6
+      number_of_subjects_description: 'Paper: 6 analyzed (4 in main analyses, 2 with
+        only two EOIs each in SI), plus 1 tested but excluded. Brain-Score: 5 subjects
+        (subject_UID 1-5; mapping to paper''s S1-S6 not stated)'
+      number_of_subjects_brainscore: '5'
+      sex: 5 of 6 female
+      age: 14–29 years
+      awake_or_anesthetized: awake
+      task_during_recording: Word reading + probe recognition
+      task_during_recording_tags:
+      - reading
+      - probe-task
+      - button-press
+    recording:
+      modality: Subdural ECoG grids, high-gamma
+      field_strength: N/A (ECoG)
+      field_strength_description: N/A (ECoG, not fMRI)
+      tr: N/A (ECoG)
+      tr_description: N/A (ECoG, not fMRI)
+      brain_region: language_network
+      brain_region_description: 'Language-responsive electrodes (sentences > nonword-lists)
+        over left frontal, temporal and parietal cortex. Paper''s 51 EOIs (4 subjects;
+        also increase across word positions): left frontal 21, lateral temporal 20,
+        ventral temporal 9. Brain-Score: 97 ''language'' electrodes from *g_lang_v3.mat
+        (selection criterion not stated in code), not only EOIs'
+      hemisphere: left
+      hemisphere_description: Left hemisphere (all except S6, who had bilateral coverage
+        with 16 left-hemisphere electrodes); hemisphere of Brain-Score electrodes
+        not recorded in code
+      number_of_neurons_or_sites: 97
+      number_of_neurons_or_sites_unit: electrodes
+      number_of_neurons_or_sites_description: 'Brain-Score: 97 electrodes (47, 8,
+        9, 15, 18 for subjects 1-5). Paper: 120/128/112/134/98/36 implanted, 117/84/84/124/87/33
+        analyzed; sentences > nonword-lists electrodes 45, 11, 15, 15 in the four
+        main subjects (86); 51 EOIs. Code counts do not match paper Table 1'
+    response_processing:
+      time_window: Word window, 450 or 700 ms
+      binning_sorting_normalization: High-gamma 70–170 Hz envelope; no sorting
+      binning_sorting_normalization_description: No spike sorting. Digitized at 1200
+        Hz; 0.5 Hz high-pass; common average reference; notch at 60/120/180/240 Hz;
+        IIR band-pass 70-170 Hz (high gamma); Hilbert envelope; 100 Hz low-pass; downsampled
+        to 300 Hz. Brain-Score applies no further processing
+    stimulus_presentation:
+      visual_degrees: Not stated
+      visual_degrees_description: Not stated (words shown at screen center). Brain-Score
+        models receive text, not pixels.
+      visual_degrees_brainscore: text input
+      presentation_duration: null
+      presentation_duration_description: 450 ms per word (S1, S5, S6) or 700 ms per
+        word (S2, S3, S4); then 250 ms fixation, probe 1400/1900 ms, 250 ms post-probe;
+        intertrial fixation 0-11000 ms
+      repetitions_per_image: Not stated
+      fixation_requirement: Not stated (cross shown)
+      fixation_requirement_description: Not stated (fixation cross between items/trials;
+        no fixation enforcement reported)
+    reliability:
+      repeats_and_coverage:
+        repetitions_per_stimulus: Not stated
+        repetitions_per_stimulus_brainscore: one per word
+        number_of_trials_total: 10 runs per subject
+        number_of_trials_total_brainscore: 416 words
+        number_of_stimuli_with_repeats: Not stated
+        number_of_trials_per_subject: 320 or 240 trials
+        number_of_trials_per_subject_brainscore: 52 sentences
+      noise:
+        noise_ceiling_method: Not stated (odd/even-run validation)
+        noise_ceiling_method_description: None reported; authors selected electrodes
+          on odd runs and quantified/replicated effects on held-out even runs
+        paper_reported_reliability: Not stated (even-run replication)
+        paper_reported_reliability_description: No reliability coefficient; even-run
+          data replicated sentences > nonword-lists (P < 0.005) and the monotonic
+          increase for sentences in each subject (P < 0.05)
+        signal_to_noise_ratio: Not stated
+      ceiling:
+        ceiling_value: Runtime only
+        ceiling_value_description: Not stated (computed at runtime with the ridge
+          metric)
+        ceiling_error: Runtime only (95% bootstrap CI)
+        ceiling_method: Subject-pool extrapolation, median electrode
+        ceiling_method_description: 'Runtime subject-pool extrapolation ceiling (blank2014
+          ExtrapolationCeiling, subject_column=''subject_UID''), computed at instantiation:
+          for every combination of 2-5 subjects, each subject is held out and predicted
+          from the others'' electrodes with the ID''s metric; per electrode, v0(1-exp(-k/tau0)),
+          v0 in [0,1], fit to 100 bootstrap means; median v0 per electrode, then median
+          over electrodes'
+        consistency_metric: Pearson r per electrode, cross-subject
+        correction: subject_extrapolation
+        correction_description: Extrapolation to infinitely many subjects (asymptote
+          v0 of exponential fit, bounded [0,1]); no Spearman-Brown
+        number_of_splits: null
+        number_of_splits_description: 26 subject subsets (all combinations of 2-5
+          of 5 subjects), every subject held out within each, x 10 GroupKFold folds
+          by sentence per held-out fit; 100 bootstraps per electrode
+        aggregation: Electrode median, split mean; layers averaged
+        unit_of_reliability: unit
+        unit_of_reliability_description: Electrode (neuroid); estimated by held-out-subject
+          prediction, with subjects as the resampled unit
+        reliability_threshold: None (selection done upstream)
+        temporal: false
+        temporal_description: No (one value per word; no time bins)
+        ceiling_summary: Other patients' electrodes predict each patient's per-word
+          responses; extrapolated to unlimited patients.
+        ceiling_summary_description: The ceiling measures how well one patient's per-word
+          electrode responses can be predicted from other patients' electrodes using
+          the same regression as a model, computed for growing groups of patients
+          and extrapolated to an unlimited group; model scores are expressed as a
+          fraction of the typical electrode's limit.
+      unit_inclusion_and_stability:
+        unit_inclusion_criteria: All 97 language electrodes (no filtering)
+        unit_inclusion_criteria_description: 'Paper: noisy/reference/interictal electrodes
+          removed; language-responsive = sentences > nonword-lists high gamma on odd
+          runs (permutation test, P <= 0.01, positive rho); EOIs also increase across
+          word positions (P <= 0.01). Brain-Score: all 97 electrodes in the language-responsive
+          file *g_lang_v3.mat (criterion undocumented), no further filtering; sentence
+          condition only'
+        units_before_after_filtering: 628 → 529 electrodes
+        units_before_after_filtering_brainscore: '97'
+      session_structure:
+        session_structure: 10 runs (fast or slow version)
+        session_structure_description: '10 runs per subject; fast version: 220 s runs,
+          8 trials per condition per run; slow version: 264 s runs, 6 trials per condition
+          per run; 4 conditions (sentences, word-lists, Jabberwocky, nonword-lists)'
+        drift_handling: 0.5 Hz high-pass, common average ref
+        subject_variability_handling: Electrodes pooled in one regression
+      description:
+        what_limits_reliability: Five patients, uneven clinical electrode coverage,
+          one response per word, only 52 sentences.
+        what_limits_reliability_description: Only five patients with very unequal,
+          clinically placed electrode coverage, one response per word from a small
+          set of 52 sentences and limited trials, noisy intracranial signals, and
+          two reading speeds across patients mean one patient's electrodes are only
+          loosely predictable from another's.
+    evaluation:
+      mapping_and_comparison:
+        mapping_method: Ridge (GCV α), last-token features
+        mapping_hyperparameters: RidgeGCVTorch, 7 alphas 0.001–1000, GCV
+        comparison_metric: Median electrode Pearson r / ceiling, clipped
+      data_splits:
+        cross_validation: 10-fold GroupKFold by sentence
+        split_unit: Sentence (52; 8 words held out together)
+        stratification: None
+        train_test_overlap: none
+        train_test_overlap_description: No sentence shared between train and test;
+          individual words can recur across sentences (255 unique words in 416 positions);
+          same electrodes in both
+    sources:
+      dataset_paper:
+        kind: paper
+        url: https://doi.org/10.1073/pnas.1612132113
+        citation: Fedorenko E, Scott TL, Brunner P, Coon WG, Pritchett B, Schalk G,
+          Kanwisher N (2016). Neural correlate of the construction of sentence meaning.
+          PNAS 113(41):E6256-E6262.
+      dataset_documentation:
+        kind: other
+        citation: brief rule
+      benchmark_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/benchmarks/fedorenko2016
+        citation: Benchmark plugin code
+      data_packaging:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/data/fedorenko2016
+        citation: Data packaging
+      metric_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/metrics/linear_predictivity
+        citation: Metric code
+      brainscore_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language
+        citation: Shared Brain-Score helper code
+      repository_history:
+        kind: other
+        url: https://github.com/brain-score/language/commits/main/brainscore_language/benchmarks/fedorenko2016
+        citation: Commit history of the plugin
+      curation_workbook:
+        kind: unreviewed
+        citation: Brain-Score benchmark curation workbook, brainscore_language_benchmark_cards_compact_2026-11-30.xlsx
+    assertions:
+    - path: /common
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+      - repository_history
+    - path: /common/dataset
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/data_access
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/data_normalized
+      status: undocumented
+      sources:
+      - data_packaging
+      - metric_code
+    - path: /common/overall_confidence
+      status: probable
+      sources:
+      - curation_workbook
+      note: 'Computed: 49 High, 0 Medium, 9 Low of 58 applicable fields.'
+    - path: /common/stimulus_count
+      status: undocumented
+      sources:
+      - curation_workbook
+    - path: /subjects
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /recording
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /recording/field_strength
+      status: probable
+      sources:
+      - dataset_paper
+      - dataset_documentation
+    - path: /recording/tr
+      status: probable
+      sources:
+      - dataset_paper
+    - path: /response_processing
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /stimulus_presentation
+      status: undocumented
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /stimulus_presentation/presentation_duration
+      status: verified
+      sources:
+      - dataset_paper
+    - path: /reliability
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+    - path: /reliability/repeats_and_coverage/repetitions_per_stimulus
+      status: undocumented
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /reliability/repeats_and_coverage/number_of_stimuli_with_repeats
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/noise_ceiling_method
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/paper_reported_reliability
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/signal_to_noise_ratio
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/ceiling/ceiling_value
+      status: uncertain
+      sources:
+      - benchmark_code
+    - path: /reliability/ceiling/ceiling_error
+      status: uncertain
+      sources:
+      - benchmark_code
+    - path: /evaluation
+      status: verified
+      sources:
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+  Fedorenko2016-linear-shuffle:
+    common:
+      dataset: Fedorenko2016
+      benchmark_version: 3
+      date_added: 2026-05-18 (rename; added 2025-03-13)
+      citation: Fedorenko et al. 2016, PNAS
+      citation_description: Fedorenko E, Scott TL, Brunner P, Coon WG, Pritchett B,
+        Schalk G, Kanwisher N (2016). Neural correlate of the construction of sentence
+        meaning. PNAS 113(41):E6256-E6262.
+      doi: 10.1073/pnas.1612132113
+      benchmark_type: neural
+      benchmark_type_description: Neural (ECoG high-gamma), word-by-word reading of
+        8-word sentences; model recorded with RecordingType.ECoG at its language_system
+        target; parent 'neural_language'
+      data_public: 'yes'
+      data_public_description: 'Paper: no data release described. Brain-Score: assembly
+        Fedorenko2016.language (packaged from ecog-Fedorenko2016/*g_lang_v3.mat) fetched
+        without credentials from the public S3 bucket brainscore-storage'
+      data_access:
+        recorded_data: not_stated
+        stimulus_set: not_stated
+        brainscore_copy: public
+      data_normalized: Not stated (packaged values; BS adds none)
+      data_normalized_description: Not stated for the packaged per-word high-gamma
+        values (preprocessing of the .mat file undocumented in code); Brain-Score
+        applies no further normalization, and regressions fit an intercept
+      metric_type: OLS, Pearson r, ceiled
+      metric_reference: Schrimpf et al. 2021 (not cited in code)
+      summary: Epilepsy patients read sentences word by word; models predict high-gamma
+        at 97 electrodes.
+      summary_description: 'Epilepsy patients with electrodes on the brain surface
+        read eight-word sentences shown one word at a time while high-gamma electrical
+        activity was recorded. Brain-Score uses only the real-sentence condition:
+        52 sentences, one response per word, at 97 language-responsive electrodes
+        from 5 patients. A language model reads each sentence word by word, a regression
+        maps its activations onto the electrode responses, and the model is scored
+        on predicting held-out responses, relative to how well other patients'' electrodes
+        predict each patient.'
+      overall_confidence: high
+    subjects:
+      species: human
+      species_description: Human (patients with intractable epilepsy)
+      number_of_subjects: 6
+      number_of_subjects_description: 'Paper: 6 analyzed (4 in main analyses, 2 with
+        only two EOIs each in SI), plus 1 tested but excluded. Brain-Score: 5 subjects
+        (subject_UID 1-5; mapping to paper''s S1-S6 not stated)'
+      number_of_subjects_brainscore: '5'
+      sex: 5 of 6 female
+      age: 14–29 years
+      awake_or_anesthetized: awake
+      task_during_recording: Word reading + probe recognition
+      task_during_recording_tags:
+      - reading
+      - probe-task
+      - button-press
+    recording:
+      modality: Subdural ECoG grids, high-gamma
+      field_strength: N/A (ECoG)
+      field_strength_description: N/A (ECoG, not fMRI)
+      tr: N/A (ECoG)
+      tr_description: N/A (ECoG, not fMRI)
+      brain_region: language_network
+      brain_region_description: 'Language-responsive electrodes (sentences > nonword-lists)
+        over left frontal, temporal and parietal cortex. Paper''s 51 EOIs (4 subjects;
+        also increase across word positions): left frontal 21, lateral temporal 20,
+        ventral temporal 9. Brain-Score: 97 ''language'' electrodes from *g_lang_v3.mat
+        (selection criterion not stated in code), not only EOIs'
+      hemisphere: left
+      hemisphere_description: Left hemisphere (all except S6, who had bilateral coverage
+        with 16 left-hemisphere electrodes); hemisphere of Brain-Score electrodes
+        not recorded in code
+      number_of_neurons_or_sites: 97
+      number_of_neurons_or_sites_unit: electrodes
+      number_of_neurons_or_sites_description: 'Brain-Score: 97 electrodes (47, 8,
+        9, 15, 18 for subjects 1-5). Paper: 120/128/112/134/98/36 implanted, 117/84/84/124/87/33
+        analyzed; sentences > nonword-lists electrodes 45, 11, 15, 15 in the four
+        main subjects (86); 51 EOIs. Code counts do not match paper Table 1'
+    response_processing:
+      time_window: Word window, 450 or 700 ms
+      binning_sorting_normalization: High-gamma 70–170 Hz envelope; no sorting
+      binning_sorting_normalization_description: No spike sorting. Digitized at 1200
+        Hz; 0.5 Hz high-pass; common average reference; notch at 60/120/180/240 Hz;
+        IIR band-pass 70-170 Hz (high gamma); Hilbert envelope; 100 Hz low-pass; downsampled
+        to 300 Hz. Brain-Score applies no further processing
+    stimulus_presentation:
+      visual_degrees: Not stated
+      visual_degrees_description: Not stated (words shown at screen center). Brain-Score
+        models receive text, not pixels.
+      visual_degrees_brainscore: text input
+      presentation_duration: null
+      presentation_duration_description: 450 ms per word (S1, S5, S6) or 700 ms per
+        word (S2, S3, S4); then 250 ms fixation, probe 1400/1900 ms, 250 ms post-probe;
+        intertrial fixation 0-11000 ms
+      repetitions_per_image: Not stated
+      fixation_requirement: Not stated (cross shown)
+      fixation_requirement_description: Not stated (fixation cross between items/trials;
+        no fixation enforcement reported)
+    reliability:
+      repeats_and_coverage:
+        repetitions_per_stimulus: Not stated
+        repetitions_per_stimulus_brainscore: one per word
+        number_of_trials_total: 10 runs per subject
+        number_of_trials_total_brainscore: 416 words
+        number_of_stimuli_with_repeats: Not stated
+        number_of_trials_per_subject: 320 or 240 trials
+        number_of_trials_per_subject_brainscore: 52 sentences
+      noise:
+        noise_ceiling_method: Not stated (odd/even-run validation)
+        noise_ceiling_method_description: None reported; authors selected electrodes
+          on odd runs and quantified/replicated effects on held-out even runs
+        paper_reported_reliability: Not stated (even-run replication)
+        paper_reported_reliability_description: No reliability coefficient; even-run
+          data replicated sentences > nonword-lists (P < 0.005) and the monotonic
+          increase for sentences in each subject (P < 0.05)
+        signal_to_noise_ratio: Not stated
+      ceiling:
+        ceiling_value: Runtime only
+        ceiling_value_description: Not stated (computed at runtime with the linear
+          metric)
+        ceiling_error: Runtime only (95% bootstrap CI)
+        ceiling_method: Subject-pool extrapolation, median electrode
+        ceiling_method_description: 'Runtime subject-pool extrapolation ceiling (blank2014
+          ExtrapolationCeiling, subject_column=''subject_UID''), computed at instantiation:
+          for every combination of 2-5 subjects, each subject is held out and predicted
+          from the others'' electrodes with the ID''s metric; per electrode, v0(1-exp(-k/tau0)),
+          v0 in [0,1], fit to 100 bootstrap means; median v0 per electrode, then median
+          over electrodes'
+        consistency_metric: Pearson r per electrode, cross-subject
+        correction: subject_extrapolation
+        correction_description: Extrapolation to infinitely many subjects (asymptote
+          v0 of exponential fit, bounded [0,1]); no Spearman-Brown
+        number_of_splits: null
+        number_of_splits_description: 26 subject subsets (all combinations of 2-5
+          of 5 subjects), every subject held out within each, x 10 ShuffleSplits (90/10)
+          per held-out fit; 100 bootstraps per electrode
+        aggregation: Electrode median, split mean; layers averaged
+        unit_of_reliability: unit
+        unit_of_reliability_description: Electrode (neuroid); estimated by held-out-subject
+          prediction, with subjects as the resampled unit
+        reliability_threshold: None (selection done upstream)
+        temporal: false
+        temporal_description: No (one value per word; no time bins)
+        ceiling_summary: Other patients' electrodes predict each patient's per-word
+          responses; extrapolated to unlimited patients.
+        ceiling_summary_description: The ceiling measures how well one patient's per-word
+          electrode responses can be predicted from other patients' electrodes using
+          the same regression as a model, computed for growing groups of patients
+          and extrapolated to an unlimited group; model scores are expressed as a
+          fraction of the typical electrode's limit.
+      unit_inclusion_and_stability:
+        unit_inclusion_criteria: All 97 language electrodes (no filtering)
+        unit_inclusion_criteria_description: 'Paper: noisy/reference/interictal electrodes
+          removed; language-responsive = sentences > nonword-lists high gamma on odd
+          runs (permutation test, P <= 0.01, positive rho); EOIs also increase across
+          word positions (P <= 0.01). Brain-Score: all 97 electrodes in the language-responsive
+          file *g_lang_v3.mat (criterion undocumented), no further filtering; sentence
+          condition only'
+        units_before_after_filtering: 628 → 529 electrodes
+        units_before_after_filtering_brainscore: '97'
+      session_structure:
+        session_structure: 10 runs (fast or slow version)
+        session_structure_description: '10 runs per subject; fast version: 220 s runs,
+          8 trials per condition per run; slow version: 264 s runs, 6 trials per condition
+          per run; 4 conditions (sentences, word-lists, Jabberwocky, nonword-lists)'
+        drift_handling: 0.5 Hz high-pass, common average ref
+        subject_variability_handling: Electrodes pooled in one regression
+      description:
+        what_limits_reliability: Five patients, uneven clinical electrode coverage,
+          one response per word, only 52 sentences.
+        what_limits_reliability_description: Only five patients with very unequal,
+          clinically placed electrode coverage, one response per word from a small
+          set of 52 sentences and limited trials, noisy intracranial signals, and
+          two reading speeds across patients mean one patient's electrodes are only
+          loosely predictable from another's.
+    evaluation:
+      mapping_and_comparison:
+        mapping_method: OLS, last-token features
+        mapping_hyperparameters: LinearRegression, no regularization
+        comparison_metric: Median electrode Pearson r / ceiling, clipped
+      data_splits:
+        cross_validation: 10 shuffle splits, 90/10
+        split_unit: Word presentation (416)
+        stratification: None
+        train_test_overlap: partial
+        train_test_overlap_description: No word presentation in both train and test,
+          but other words of the same sentence (and repeated word types) can appear
+          in training; same electrodes in both
+    sources:
+      dataset_paper:
+        kind: paper
+        url: https://doi.org/10.1073/pnas.1612132113
+        citation: Fedorenko E, Scott TL, Brunner P, Coon WG, Pritchett B, Schalk G,
+          Kanwisher N (2016). Neural correlate of the construction of sentence meaning.
+          PNAS 113(41):E6256-E6262.
+      dataset_documentation:
+        kind: other
+        citation: brief rule
+      benchmark_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/benchmarks/fedorenko2016
+        citation: Benchmark plugin code
+      data_packaging:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/data/fedorenko2016
+        citation: Data packaging
+      metric_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/metrics/linear_predictivity
+        citation: Metric code
+      brainscore_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language
+        citation: Shared Brain-Score helper code
+      repository_history:
+        kind: other
+        url: https://github.com/brain-score/language/commits/main/brainscore_language/benchmarks/fedorenko2016
+        citation: Commit history of the plugin
+      curation_workbook:
+        kind: unreviewed
+        citation: Brain-Score benchmark curation workbook, brainscore_language_benchmark_cards_compact_2026-11-30.xlsx
+    assertions:
+    - path: /common
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+      - repository_history
+    - path: /common/dataset
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/data_access
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/data_normalized
+      status: undocumented
+      sources:
+      - data_packaging
+      - metric_code
+    - path: /common/overall_confidence
+      status: probable
+      sources:
+      - curation_workbook
+      note: 'Computed: 49 High, 0 Medium, 9 Low of 58 applicable fields.'
+    - path: /common/stimulus_count
+      status: undocumented
+      sources:
+      - curation_workbook
+    - path: /subjects
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /recording
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /recording/field_strength
+      status: probable
+      sources:
+      - dataset_paper
+      - dataset_documentation
+    - path: /recording/tr
+      status: probable
+      sources:
+      - dataset_paper
+    - path: /response_processing
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /stimulus_presentation
+      status: undocumented
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /stimulus_presentation/presentation_duration
+      status: verified
+      sources:
+      - dataset_paper
+    - path: /reliability
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+    - path: /reliability/repeats_and_coverage/repetitions_per_stimulus
+      status: undocumented
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /reliability/repeats_and_coverage/number_of_stimuli_with_repeats
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/noise_ceiling_method
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/paper_reported_reliability
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/noise/signal_to_noise_ratio
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/ceiling/ceiling_value
+      status: uncertain
+      sources:
+      - benchmark_code
+    - path: /reliability/ceiling/ceiling_error
+      status: uncertain
+      sources:
+      - benchmark_code
+    - path: /evaluation
+      status: verified
+      sources:
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code

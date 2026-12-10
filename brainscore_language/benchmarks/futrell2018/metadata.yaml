@@ -1,0 +1,341 @@
+schema_version: '2.0'
+domain: language
+benchmarks:
+  Futrell2018-pearsonr:
+    common:
+      dataset: Futrell2018
+      benchmark_version: 1
+      date_added: '2022-08-08'
+      citation: Futrell et al. 2018, LREC
+      citation_description: Futrell R, Gibson E, Tily HJ, Blank I, Vishnevetsky A,
+        Piantadosi ST, Fedorenko E (2018). The Natural Stories Corpus. Proceedings
+        of LREC 2018, pp. 76-82
+      doi: Not stated (LREC 2018 proceedings)
+      benchmark_type: behavioral
+      benchmark_type_description: Behavioral (word-by-word self-paced reading times
+        on naturalistic stories); Task.reading_times; parent 'behavior'
+      data_public: 'yes'
+      data_public_description: 'Yes: corpus and self-paced reading data released at
+        github.com/languageMIT/naturalstories (CC BY-NC-SA). Brain-Score assembly
+        Futrell2018 (packaged from processed_RTs.csv) fetched from the public S3 bucket
+        brainscore-storage'
+      data_access:
+        recorded_data: public
+        stimulus_set: not_stated
+        brainscore_copy: public
+      data_normalized: 'no'
+      data_normalized_description: 'No: raw reading times in ms (processed_RTs.csv),
+        averaged over subjects with NaN for unread; no log transform or z-scoring'
+      metric_type: '|Pearson r| with human RT, no fitting'
+      metric_reference: Schrimpf et al. 2021; Smith & Levy 2013
+      summary: About 180 online readers paced through stories; model surprisal is
+        correlated with reading times.
+      summary_description: About 180 English speakers recruited online read ten short
+        stories, edited to contain many rare and difficult constructions, one word
+        at a time, pressing a key to reveal each next word while the time on each
+        word was logged. Brain-Score averages reading times across readers for each
+        of the 10,256 words. A language model reads the same text and its surprisal
+        for each word (in bits) serves as its predicted reading time, with no fitting.
+        The score is the correlation between surprisal and average reading time (sentence-initial
+        words skipped), divided by how well two random halves of the readers agree.
+      overall_confidence: high
+    image_level:
+      consistency_metric: Per-word RT vs surprisal, Pearson |r|
+      consistency_metric_description: 'Per-word reading time: Pearson |r| across words
+        between the model''s per-word reading-time estimate (surprisal in bits, summed
+        over a word''s tokens) and the subject-averaged RT, sentence-initial words
+        excluded. Human-human counterpart: split-half Pearson |r| over words, Spearman-Brown
+        corrected'
+      human_human_ceiling: 0.858
+      human_human_ceiling_description: 'Brain-Score: 0.858 (split-half Pearson over
+        words, Spearman-Brown corrected, median of 10 splits; expected test value).
+        Paper: per-story leave-one-out inter-subject Spearman correlations shown only
+        in Fig. 4 (numbers not in extracted text)'
+    subjects:
+      number_of_subjects: 181
+      number_of_subjects_description: 'Paper: 181 native English speakers; Brain-Score
+        assembly: 180 subject IDs (WorkerIds in processed_RTs.csv)'
+      number_of_subjects_brainscore: '180'
+      trials_per_subject: 5 stories per HIT (~1000 words each)
+      species_of_subject: human
+      subject_expertise: naive
+      subject_expertise_description: Naive native English speakers recruited on Amazon
+        Mechanical Turk
+      age_range: Not stated
+      exclusion_criteria: Comprehension < 5/6; RTs outside 100–3000 ms
+      exclusion_criteria_description: A participant's pass through a story discarded
+        if fewer than 5 of 6 comprehension questions correct (89 passes excluded);
+        RTs < 100 ms or > 3000 ms excluded
+      compensation_or_reward: Not stated (MTurk)
+    experimental_paradigm:
+      paradigm: Self-paced moving-window story reading
+      paradigm_tags:
+      - self-paced-reading
+      response_format: Self-paced keypress per word
+      number_of_response_options: N/A (continuous RT; questions not stated)
+      number_of_response_options_description: N/A for reading times (continuous RT);
+        number of options for comprehension questions not stated
+      response_modality: Not stated (key press implied)
+      instructions: Not stated
+      feedback: Not stated
+      practice_trials: Not stated
+    stimulus_presentation:
+      presentation_duration: null
+      presentation_duration_description: 'Self-paced: each word shown until the reader
+        advances; per-story mean RTs 323.01-352.94 ms per word, medians 285-311 ms
+        (after exclusion)'
+      masking: true
+      masking_description: 'Yes: dashed moving window (words other than the current
+        one shown as dashes; spaces masked)'
+      response_window: Not stated (RTs > 3000 ms excluded)
+      viewing_conditions: Online MTurk, uncontrolled
+      visual_degrees: Not stated
+      visual_degrees_description: Not stated; Brain-Score models receive text, so
+        not applicable to the model
+      visual_degrees_brainscore: text input
+      trial_order: Natural story order
+      trial_order_brainscore: corpus order
+      condition_manipulation: None; texts edited for rare syntax
+    measurements:
+      dependent_measures: Per-word reading time (ms) + comprehension
+      dependent_measures_description: Per-word self-paced reading time (ms); comprehension-question
+        accuracy (6 per story, used for exclusion)
+      reaction_time_recorded: true
+      reaction_time_recorded_description: Yes (per-word self-paced reading time in
+        ms is the measure)
+      confidence_recorded: false
+      confidence_recorded_description: No (not described)
+      trials_per_image: 82–98 (one per reader)
+      trials_per_subject_per_image: '1'
+    reliability:
+      repeats_and_coverage:
+        repetitions_per_stimulus: 1 per subject (82–98 subjects/word)
+        number_of_trials_total: Not stated (~896 passes derived)
+        number_of_stimuli_with_repeats: None within subject
+        number_of_stimuli_with_repeats_brainscore: 10,256 words
+        number_of_trials_per_subject: ~5 stories (~5000 words); up to 10
+      noise:
+        noise_ceiling_method: Leave-one-subject-out RT Spearman
+        noise_ceiling_method_description: 'Leave-one-out inter-subject correlation:
+          Spearman correlation of each subject''s RTs on a story with the mean RTs
+          of all other subjects'
+        paper_reported_reliability: Not stated (ISC in Fig. 4 only)
+        paper_reported_reliability_description: 'Not stated numerically: per-story
+          leave-one-out ISC histograms and averages shown only in Fig. 4. Mixed-effects
+          sanity checks: log frequency beta -2.61, log trigram probability -2.19,
+          word length 4.21 (all p < 0.001)'
+      ceiling:
+        ceiling_value: 0.858
+        ceiling_value_description: 0.858 (expected value in test_ceiling, abs tolerance
+          0.0005; computed at runtime)
+        ceiling_error: Not stated (10 split values in raw)
+        ceiling_method: Split-half subjects + Spearman-Brown
+        ceiling_method_description: 'Split-half consistency over subjects: 10 times
+          (RandomState(0)), split the 180 subjects into halves of 90; average RTs
+          per word in each half; Pearson |r| between halves across all 10,256 words
+          (sentence-initial words included); Spearman-Brown correct; median over splits'
+        consistency_metric: '|Pearson r| of split-half per-word RTs'
+        correction: spearman_brown
+        correction_description: 'Spearman-Brown: 2r/(1+r)'
+        number_of_splits: 10
+        aggregation: Median of 10 split-halves
+        unit_of_reliability: subject
+        unit_of_reliability_description: Subjects split into halves; correlation computed
+          across words
+        reliability_threshold: None
+        temporal: false
+        ceiling_summary: Split-half correlation of per-word reading times, 10 repeats,
+          stepped up; includes sentence-initial words.
+        ceiling_summary_description: Readers are split at random into two groups and
+          the groups' average reading time for each word is correlated; this is repeated
+          10 times, adjusted up to full-group size, and the middle value is the ceiling.
+          It includes sentence-initial words, which model scoring leaves out.
+      unit_inclusion_and_stability:
+        unit_inclusion_criteria: Paper exclusions; sentence-initial dropped
+        unit_inclusion_criteria_description: Paper exclusions (story passes with <
+          5/6 comprehension correct; RTs outside 100-3000 ms) already applied in processed_RTs.csv,
+          which Brain-Score uses as is; sentence-initial words (word_within_sentence_id
+          == 1) excluded from model scoring; unread words are NaN and skipped in the
+          mean
+        units_before_after_filtering: 181 → 180 subjects; ~9,775 words scored
+      session_structure:
+        session_structure: 5 stories per HIT; one or two HITs
+        session_structure_description: 'Each HIT: 5 stories read in full, each followed
+          by 6 comprehension questions; participants could do one or two HITs'
+        drift_handling: None reported
+        subject_variability_handling: 'Subject-mean RT (paper: random effects)'
+      description:
+        what_limits_reliability: Each word read once by roughly 80–100 online readers;
+          single-word times are noisy.
+        what_limits_reliability_description: Each word is read only once by each of
+          roughly 80-100 online readers per story; single-word reading times are noisy
+          and skewed, readers differ in speed and attention, and uncontrolled home
+          testing adds variability, so even averaged times agree only partly between
+          groups.
+    evaluation:
+      mapping_and_comparison:
+        mapping_method: None (surprisal in bits)
+        mapping_hyperparameters: N/A (no mapping)
+        comparison_metric: Word-level Pearson |r| / ceiling, clipped
+      data_splits:
+        cross_validation: 'None: direct correlation over all words'
+        split_unit: 'N/A (ceiling: subject splits)'
+        stratification: N/A (no split)
+        train_test_overlap: N/A (no training)
+    sources:
+      dataset_paper:
+        kind: paper
+        citation: Futrell R, Gibson E, Tily HJ, Blank I, Vishnevetsky A, Piantadosi
+          ST, Fedorenko E (2018). The Natural Stories Corpus. Proceedings of LREC
+          2018, pp. 76-82
+      benchmark_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/benchmarks/futrell2018
+        citation: Benchmark plugin code
+      data_packaging:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/data/futrell2018
+        citation: Data packaging
+      metric_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language/metrics/pearson_correlation
+        citation: Metric code
+      brainscore_code:
+        kind: other
+        url: https://github.com/brain-score/language/tree/main/brainscore_language
+        citation: Shared Brain-Score helper code
+      repository_history:
+        kind: other
+        url: https://github.com/brain-score/language/commits/main/brainscore_language/benchmarks/futrell2018
+        citation: Commit history of the plugin
+      curation_workbook:
+        kind: unreviewed
+        citation: Brain-Score benchmark curation workbook, brainscore_language_benchmark_cards_compact_2026-11-30.xlsx
+    assertions:
+    - path: /common
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+      - repository_history
+    - path: /common/dataset
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/doi
+      status: undocumented
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /common/data_access
+      status: probable
+      sources:
+      - curation_workbook
+    - path: /common/overall_confidence
+      status: probable
+      sources:
+      - curation_workbook
+      note: 'Computed: 52 High, 0 Medium, 12 Low of 64 applicable fields.'
+    - path: /common/stimulus_count
+      status: undocumented
+      sources:
+      - curation_workbook
+    - path: /image_level
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - metric_code
+      - brainscore_code
+    - path: /subjects
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /subjects/age_range
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /subjects/compensation_or_reward
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /experimental_paradigm
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /experimental_paradigm/paradigm
+      status: verified
+      sources:
+      - dataset_paper
+    - path: /experimental_paradigm/response_format
+      status: verified
+      sources:
+      - dataset_paper
+    - path: /experimental_paradigm/number_of_response_options
+      status: probable
+      sources:
+      - dataset_paper
+    - path: /stimulus_presentation
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+    - path: /stimulus_presentation/response_window
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /stimulus_presentation/visual_degrees
+      status: undocumented
+      sources:
+      - dataset_paper
+      - benchmark_code
+    - path: /measurements
+      status: verified
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /reliability
+      status: verified
+      sources:
+      - dataset_paper
+      - benchmark_code
+      - data_packaging
+      - metric_code
+      - brainscore_code
+    - path: /reliability/repeats_and_coverage/number_of_trials_total
+      status: undocumented
+      sources:
+      - dataset_paper
+      - data_packaging
+    - path: /reliability/noise/paper_reported_reliability
+      status: undocumented
+      sources:
+      - dataset_paper
+    - path: /reliability/ceiling/ceiling_error
+      status: undocumented
+      sources:
+      - benchmark_code
+    - path: /evaluation
+      status: probable
+      sources:
+      - benchmark_code
+    - path: /evaluation/mapping_and_comparison/mapping_method
+      status: verified
+      sources:
+      - benchmark_code
+      - brainscore_code
+    - path: /evaluation/mapping_and_comparison/comparison_metric
+      status: verified
+      sources:
+      - benchmark_code
+      - metric_code
+      - brainscore_code
+    - path: /evaluation/data_splits/cross_validation
+      status: verified
+      sources:
+      - benchmark_code
