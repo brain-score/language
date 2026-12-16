@@ -1,6 +1,5 @@
-> **UMI v2 source candidate:** install this checkout with its pinned core using
-> `python -m pip install -r requirements-v2.txt -e .`, or install all four UMI
-> checkouts together. Candidate peer versions are not published on PyPI.
+> **Unified Model Interface:** this branch is installed together with `core`, `vision` and `unified` from their
+> checkouts; see [the install page of unified](https://github.com/KartikP/brainscore-unified/blob/unified-model-interface-v2/docs/guides/install.md).
 
 [![Build Status](https://app.travis-ci.com/brain-score/language.svg?token=vqt7d2yhhpLGwHsiTZvT&branch=main)](https://app.travis-ci.com/brain-score/language)
 [![Documentation Status](https://readthedocs.org/projects/brain-score-language/badge/?version=latest)](https://brain-score-language.readthedocs.io/en/latest/?badge=latest)
@@ -31,8 +30,10 @@ Please let us know of any problems by [creating an issue](https://github.com/bra
 
 ## Setup
 
+This installs this checkout with the core that it pins:
+
 ```bash
-python -m pip install -e "." # change "." to ".[test]" to include testing dependencies
+python -m pip install -r requirements-v2.txt -e "." # change "." to ".[test]" to include testing dependencies
 ```
 
 Please note that plugins (models, benchmarks, data, and metrics) may require additional dependencies beyond those installed here. Default behavior will install these dependencies directly into the runtime environment. 
