@@ -29,9 +29,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip setuptools
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install -r requirements-v2.txt -e ".[test]"
+          # pyarrow 26.0.0 and later (taken through datasets) refuse to import with numpy<2, which core holds
+          python -m pip install -r requirements-v2.txt -e ".[test]" "pyarrow<26"
           python -m pip install "xarray==${{ matrix.xarray }}"
-          python -c "import numpy, pandas, xarray; print('xarray', xarray.__version__, 'numpy', numpy.__version__, 'pandas', pandas.__version__)"
+      - name: Versions
+        run: >-
+          python -c "import numpy, pyarrow, pandas, xarray; print('numpy', numpy.__version__, 'pyarrow',
+          pyarrow.__version__, 'pandas', pandas.__version__, 'xarray', xarray.__version__)"
       - name: Pin tests
         run: python -m pytest -p no:cacheprovider -q -rfE tests/test_xarray_pins.py
       - name: Tests of the repaired sites
