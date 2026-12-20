@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 from scipy.stats import spearmanr
 
 from brainscore_core.supported_data_standards.brainio.assemblies import DataAssembly, walk_coords, NeuroidAssembly
@@ -10,6 +11,13 @@ class XarrayDefaults:
     stimulus_coord = 'stimulus_id'
     neuroid_dim = 'neuroid'
     neuroid_coord = 'neuroid_id'
+
+
+def _levels_are_coordinates(assembly):
+    """True where the MultiIndex levels of `assembly` are coordinates of their own, as on xarray 2022.06 and later."""
+    return any(isinstance(index, pd.MultiIndex) and any(level in assembly.coords for level in index.names)
+               for index in assembly.indexes.values())
+
 
 class RDMCrossValidated(Metric):
     """
@@ -63,7 +71,12 @@ class RDM:
     def __call__(self, assembly):
         assert len(assembly.dims) == 2
         correlations = np.corrcoef(assembly) if assembly.dims[-1] == self._neuroid_dim else np.corrcoef(assembly.T).T
-        coords = {coord: coord_value for coord, coord_value in assembly.coords.items() if coord != self._neuroid_dim}
+        if _levels_are_coordinates(assembly):  # later xarray: the levels as plain values, without those of neuroid
+            coords = {coord: (dims, values) for coord, dims, values in walk_coords(assembly)
+                      if self._neuroid_dim not in dims}
+        else:
+            coords = {coord: coord_value for coord, coord_value in assembly.coords.items()
+                      if coord != self._neuroid_dim}
         dims = [dim if dim != self._neuroid_dim else assembly.dims[(i - 1) % len(assembly.dims)]
                 for i, dim in enumerate(assembly.dims)]
         similarities = DataAssembly(correlations, coords=coords, dims=dims)
@@ -75,13 +88,20 @@ class RDMSimilarity:
         self._comparison_coord = comparison_coord
 
     def __call__(self, rdm_assembly1, rdm_assembly2):
-        # align
-        rdm_assembly1 = self.multishape_preserved_sort(rdm_assembly1)
-        rdm_assembly2 = self.multishape_preserved_sort(rdm_assembly2)
-        assert (rdm_assembly1[self._comparison_coord].values == rdm_assembly2[self._comparison_coord].values).all()
+        if _levels_are_coordinates(rdm_assembly1) or _levels_are_coordinates(rdm_assembly2):
+            # later xarray refuses most operations on the dimensions (presentation, presentation): sort plain values
+            values1, comparison1 = self._sorted_values(rdm_assembly1)
+            values2, comparison2 = self._sorted_values(rdm_assembly2)
+            assert (comparison1 == comparison2).all()
+        else:
+            # align
+            rdm_assembly1 = self.multishape_preserved_sort(rdm_assembly1)
+            rdm_assembly2 = self.multishape_preserved_sort(rdm_assembly2)
+            assert (rdm_assembly1[self._comparison_coord].values == rdm_assembly2[self._comparison_coord].values).all()
+            values1, values2 = rdm_assembly1.values, rdm_assembly2.values
 
-        triu1 = self._triangulars(rdm_assembly1.values)
-        triu2 = self._triangulars(rdm_assembly2.values)
+        triu1 = self._triangulars(values1)
+        triu2 = self._triangulars(values2)
         corr, p = spearmanr(triu1, triu2)
         return corr
 
@@ -94,6 +114,13 @@ class RDMSimilarity:
         # index and retrieve upper triangular
         triangular_indices = np.triu_indices(values.shape[0], k=1)
         return values[triangular_indices]
+
+    def _sorted_values(self, assembly):
+        comparison_dims = assembly[self._comparison_coord].dims
+        assert set(assembly.dims) == set(comparison_dims), "multi-dimensional case not implemented"
+        comparison = assembly[self._comparison_coord].values
+        indices = np.argsort(comparison)
+        return assembly.values[np.ix_(indices, indices)], comparison[indices]
 
     def multishape_preserved_sort(self, assembly):
         comparison_dims = assembly[self._comparison_coord].dims

@@ -372,6 +372,43 @@ def test_all_cases_are_pinned(pins):
     assert sorted(pins) == sorted(CASES)
 
 
+@pytest.mark.parametrize('name', ['rdm', 'rdm_neuroid_first', 'rdm_similarity', 'rdm_metric', 'rdm_crossvalidated'])
+def test_later_form_gives_the_pins(name, pins, monkeypatch):
+    """The branch of later xarray, forced on this xarray, gives the frozen results."""
+    from brainscore_language.metrics.rdm import metric
+    monkeypatch.setattr(metric, '_levels_are_coordinates', lambda assembly: True)
+    assert describe(run_case(name, monkeypatch)) == pins[name]
+
+
+def test_form_probe_follows_the_xarray():
+    from brainscore_language.metrics.rdm.metric import _levels_are_coordinates
+    assert _levels_are_coordinates(presentation_neuroid()) == LEVELS_ARE_COORDINATES
+    assert not _levels_are_coordinates(xr.DataArray([1., 2.], dims='x', coords={'y': ('x', ['a', 'b'])}))
+
+
+def test_rdm_similarity_calls_the_sort_of_a_subclass():
+    """On xarray 2022.3.0 both RDMs go through `multishape_preserved_sort`, as before: a subclass can change it."""
+    if LEVELS_ARE_COORDINATES:
+        pytest.skip('later xarray sorts plain values')
+    from brainscore_language.metrics.rdm.metric import RDM, RDMSimilarity
+    calls = []
+
+    class Reversed(RDMSimilarity):
+        def multishape_preserved_sort(self, assembly):
+            calls.append(type(assembly).__name__)
+            sorted_assembly = super().multishape_preserved_sort(assembly)
+            if len(calls) == 2:
+                sorted_assembly = type(sorted_assembly)(sorted_assembly.values[::-1, ::-1], coords={
+                    name: (dims, values) for name, dims, values in walk_coords(sorted_assembly)},
+                    dims=sorted_assembly.dims)
+            return sorted_assembly
+
+    rdm = RDM()(presentation_neuroid())
+    assert RDMSimilarity()(rdm, rdm) == 1
+    assert Reversed()(rdm, rdm) < 1  # the reversed values of the subclass are compared
+    assert calls == ['DataAssembly', 'DataAssembly']
+
+
 def test_fix_xr_dtypes_refuses_a_multi_index():
     # on xarray 2022.3.0 the text cast of a MultiIndex coordinate raises; the function has no caller
     from brainscore_language.utils.xarray import fix_xr_dtypes
