@@ -243,9 +243,11 @@ class HuggingfaceSubject(ArtificialSubject):
 
         # merge over text parts
         self._logger.debug("Merging outputs")
-        output['behavior'] = xr.concat(output['behavior'], dim='presentation').sortby('part_number') \
+        output['behavior'] = xr.concat(output['behavior'], dim='presentation', coords='different', compat='equals',
+                                       join='outer').sortby('part_number') \
             if output['behavior'] else None
-        output['neural'] = xr.concat(output['neural'], dim='presentation').sortby('part_number') \
+        output['neural'] = xr.concat(output['neural'], dim='presentation', coords='different', compat='equals',
+                                     join='outer').sortby('part_number') \
             if output['neural'] else None
         
         if self.neural_recordings and self.use_localizer:

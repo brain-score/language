@@ -71,7 +71,7 @@ class Blank2014(BenchmarkBase):
                 story_predictions['story'] = 'presentation', story_stimuli['story'].values
             predictions.append(story_predictions)
 
-        predictions = xr.concat(predictions, dim='presentation')
+        predictions = xr.concat(predictions, dim='presentation', coords='different', compat='equals', join='outer')
         layer_names = np.unique(predictions['layer'].data)
         layer_names = [layer_names] if isinstance(layer_names, str) else layer_names
         layer_scores = {}

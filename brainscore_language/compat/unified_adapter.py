@@ -167,7 +167,7 @@ class LanguageModelAdapter(Subject):
                 restored = restored.reset_index('presentation')
             outputs.append(restored)
             positions_out.extend(positions)
-        return xr.concat(outputs, dim='presentation').isel(
+        return xr.concat(outputs, dim='presentation', coords='different', compat='equals', join='outer').isel(
             presentation=np.argsort(positions_out))
 
     @property
