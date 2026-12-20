@@ -224,6 +224,10 @@ class EarleyParserSubject(ArtificialSubject):
         :param k: the <unk> replacement threshold (min number of occurances for a word to NOT be replaced by <unk>)
         """
 
+        # nltk 3.10 and later read a corpus only inside a folder of nltk.data.path
+        treebank_root = str(Path(treebank_path).resolve())
+        if treebank_root not in nltk.data.path:
+            nltk.data.path.append(treebank_root)
         # Load PTB annotations
         treebank = BracketParseCorpusReader(
             treebank_path,
