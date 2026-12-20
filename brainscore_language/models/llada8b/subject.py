@@ -8,6 +8,7 @@ from typing import Sequence
 
 import numpy as np
 import torch
+import transformers
 from brainscore_core.supported_data_standards.brainio.assemblies import NeuroidAssembly
 from brainscore_language import ArtificialSubject
 from transformers import AutoModel, AutoTokenizer
@@ -29,6 +30,11 @@ class LLaDA8BSubject(ArtificialSubject):
     """
 
     def __init__(self, *, model_path: str | Path | None = None) -> None:
+        if int(transformers.__version__.split(".")[0]) >= 5:
+            raise RuntimeError(
+                f"the remote code of {MODEL_ID} at revision {MODEL_REVISION} needs transformers "
+                f"below 5; transformers {transformers.__version__} is installed"
+            )
         resolved_path = model_path or os.environ.get("LLADA_MODEL_PATH") or MODEL_ID
         load_kwargs = {"trust_remote_code": True}
         if isinstance(resolved_path, Path) or Path(str(resolved_path)).is_dir():
