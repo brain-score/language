@@ -20,6 +20,8 @@ dependencies = [
     # language data path raises ModuleNotFoundError. Declared here rather than only in
     # the conda environment file, so a plain `pip install -e ./language` is sufficient.
     "datasets",
+    # pyarrow 26 needs NumPy 2. Remove this line when "numpy <2" above is removed.
+    "pyarrow <26",
     # Unified installs use sklearn 1.5.x. Language features that require
     # sklearn >=1.6 are unsupported in the shared unified environment.
     "scikit-learn>=1.7,<1.8",
