@@ -62,25 +62,6 @@ class LanguageModelAdapter(Subject):
         self._registered_recordings: set = set()
         self._configured_task = None
 
-    def __getattr__(self, name):
-        """Read a name the adapter lacks from the legacy model, as Brain-Score 2.0 did.
-
-        A legacy plugin test calls its own methods (e.g. ``set_grammar``) on what
-        ``load_model`` returns. Python calls this only when the normal lookup fails, so
-        every adapter and ``Subject`` name wins. Writes are not passed on.
-        """
-        # _legacy itself and special names: no recursion before __init__ sets
-        # _legacy, or in copy and pickle. A name of the adapter class whose
-        # property raised stays the adapter's error.
-        if name == '_legacy' or name.startswith('__') or hasattr(type(self), name):
-            raise AttributeError(f'{type(self).__name__!r} object has no attribute {name!r}')
-        legacy = self._legacy       # before __init__ sets it: the error names _legacy
-        try:
-            return getattr(legacy, name)
-        except AttributeError:
-            raise AttributeError(f'{type(self).__name__!r} object and its legacy model '
-                                 f'{type(legacy).__name__!r} have no attribute {name!r}') from None
-
     @property
     def identifier(self) -> str:
         # Language's identifier is a method, not a property.
@@ -302,8 +283,7 @@ class LanguageModelAdapter(Subject):
     def legacy_model(self):
         """The wrapped legacy model, for tools that need its own attributes.
 
-        A read of a name the adapter lacks also reaches this model (``__getattr__``),
-        for legacy plugin code. Compatibility uses only the adapter's declarations
-        (Contract Rules, rule 2.1).
+        Unknown attributes are no longer forwarded implicitly: a benchmark
+        sees only what the adapter declares (Contract Rules v3, rule 2.1).
         """
         return self._legacy
