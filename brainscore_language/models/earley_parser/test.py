@@ -4,9 +4,16 @@ import pytest
 
 from nltk.grammar import PCFG, ProbabilisticProduction
 
-from brainscore_language import load_model
+from brainscore_core.plugin_management.import_plugin import import_plugin
+from brainscore_language import model_registry
 from brainscore_language.artificial_subject import ArtificialSubject
 from brainscore_language.models.earley_parser.parser import EarleyParserSubject
+
+
+def load_legacy_model(identifier):
+    # load_model returns the adapter, which passes no plugin-specific method; build the legacy model.
+    import_plugin('brainscore_language', 'models', identifier)
+    return model_registry[identifier]()
 
 
 class grammars:
@@ -117,7 +124,7 @@ def test_create_grammar(model_identifier, treebank_path, hparams, expected_gramm
     """
     Estimate a PCFG grammar from a treebank with different hyperparameters.
     """
-    model: EarleyParserSubject = load_model(model_identifier)
+    model: EarleyParserSubject = load_legacy_model(model_identifier)
     model.create_grammar(
         treebank_path=treebank_path,
         fileids="sample_treebank",
@@ -151,7 +158,7 @@ def test_create_grammar_integration_reading_times(
     """
     Estimate and deploy a PCFG grammar in the `reading_times` behavioral task
     """
-    model = load_model(model_identifier)
+    model = load_legacy_model(model_identifier)
     model.create_grammar(
         treebank_path=treebank_path,
         fileids="sample_treebank",
@@ -179,7 +186,7 @@ def test_create_grammar_integration_next_words(
     """
     Estimate and deploy a PCFG grammar in the `next_word` behavioral task.
     """
-    model = load_model(model_identifier)
+    model = load_legacy_model(model_identifier)
     model.create_grammar(
         treebank_path=treebank_path,
         fileids="sample_treebank",
@@ -202,7 +209,7 @@ def test_create_grammar_integration_next_words(
     ],
 )
 def test_reading_times_1(model_identifier, grammar_string, expected_reading_times):
-    model = load_model(model_identifier)
+    model = load_legacy_model(model_identifier)
     model.set_grammar(grammar_string)
     text = ["I", "saw", "John", "with", "my", "telescope"]
     model.start_behavioral_task(task=ArtificialSubject.Task.reading_times)
@@ -221,7 +228,7 @@ def test_reading_times_1(model_identifier, grammar_string, expected_reading_time
     ],
 )
 def test_reading_times_2(model_identifier, grammar_string, expected_reading_times):
-    model = load_model(model_identifier)
+    model = load_legacy_model(model_identifier)
     model.set_grammar(grammar_string)
     text = ["Jack", "saw", "Bob", "with", "my", "telescope"]
     model.start_behavioral_task(task=ArtificialSubject.Task.reading_times)
@@ -240,7 +247,7 @@ def test_reading_times_2(model_identifier, grammar_string, expected_reading_time
     ],
 )
 def test_next_word_1(model_identifier, grammar_string, expected_next_words):
-    model = load_model(model_identifier)
+    model = load_legacy_model(model_identifier)
     model.set_grammar(grammar_string)
     text = ["I", "saw", "John", "with", "my", "telescope"]
     model.start_behavioral_task(task=ArtificialSubject.Task.next_word)
@@ -259,7 +266,7 @@ def test_next_word_1(model_identifier, grammar_string, expected_next_words):
     ],
 )
 def test_next_word_2(model_identifier, grammar_string, expected_next_words):
-    model = load_model(model_identifier)
+    model = load_legacy_model(model_identifier)
     model.set_grammar(grammar_string)
     text = ["Jack", "saw", "Bob", "with", "my", "telescope"]
     model.start_behavioral_task(task=ArtificialSubject.Task.next_word)

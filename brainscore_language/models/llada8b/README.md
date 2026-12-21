@@ -41,6 +41,13 @@ running in an offline or shared-GPU environment; otherwise the plugin resolves
 the pinned Hugging Face model ID and revision. The model requires
 `trust_remote_code=True` because LLaDA supplies custom model code.
 
+That remote code, at the pinned revision, loads only with transformers below 5:
+it never calls `post_init()` and overrides `tie_weights()` without the arguments
+that transformers 5 passes. The subject raises a clear error on transformers 5
+or later. The requirements file has no upper bound, so that the plugin installs
+in environments that hold transformers 5; the model cannot be scored there until
+the upstream code changes.
+
 Before external submission, run:
 
 ```bash

@@ -262,12 +262,14 @@ class ContainerSubject(ArtificialSubject):
         for output_type, assembly in assemblies:
             output[output_type].append(assembly)
         output["behavior"] = (
-            xr.concat(output["behavior"], dim="presentation").sortby("part_number")
+            xr.concat(output["behavior"], dim="presentation", coords="different", compat="equals", join="outer")
+            .sortby("part_number")
             if output["behavior"]
             else None
         )
         output["neural"] = (
-            xr.concat(output["neural"], dim="presentation").sortby("part_number")
+            xr.concat(output["neural"], dim="presentation", coords="different", compat="equals", join="outer")
+            .sortby("part_number")
             if output["neural"]
             else None
         )

@@ -69,7 +69,7 @@ class Fedorenko2016(BenchmarkBase):
                 sentence_predictions['sentence_id'] = 'presentation', sentence_stimuli['sentence_id'].values
             predictions.append(sentence_predictions)
             
-        predictions = xr.concat(predictions, dim='presentation')
+        predictions = xr.concat(predictions, dim='presentation', coords='different', compat='equals', join='outer')
         layer_names = np.unique(predictions['layer'].data)
         layer_names = [layer_names] if isinstance(layer_names, str) else layer_names
         layer_scores = {}
