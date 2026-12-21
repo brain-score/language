@@ -1,1 +1,2 @@
-nltk
+# nltk 3.10 refuses the treebank of this plugin (data root and file permission checks).
+nltk<3.10
