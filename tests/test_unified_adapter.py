@@ -874,3 +874,78 @@ def test_a_legacy_text_session_gives_each_region_only_its_neuroids():
     assert sorted(event.channel for event in session.emitted) == ['neural:early', 'neural:late']
     for event in session.emitted:
         assert event.payload['region'].values.tolist() == [event.channel.split(':')[1]]
+
+
+class _PluginLegacySubject:
+    """A legacy subject with plugin-specific names, like the Earley parser's grammar methods."""
+
+    def __init__(self):
+        self.grammar = None
+        self.out_channels = {'neural:not-the-adapter'}
+        self.in_channels = {'image'}
+
+    def identifier(self):
+        return 'plugin-legacy'
+
+    def set_grammar(self, grammar):
+        self.grammar = grammar
+
+    def digest_text(self, text):
+        return {'behavior': list(text)}
+
+
+class TestLanguageAdapterPassesUnknownReads:
+    """A read of a name the adapter lacks reaches the legacy model, as on Brain-Score 2.0."""
+
+    def test_plugin_method_and_attribute_are_reachable(self):
+        legacy = _PluginLegacySubject()
+        adapter = LanguageModelAdapter(legacy)
+        adapter.set_grammar('S -> NP VP')
+        assert legacy.grammar == 'S -> NP VP'
+        assert adapter.grammar == 'S -> NP VP'
+
+    def test_adapter_names_win(self):
+        adapter = LanguageModelAdapter(_PluginLegacySubject())
+        assert adapter.out_channels == {'behavior'}     # the adapter's declaration, not the legacy attribute
+        assert adapter.in_channels == {'text'}
+        assert adapter.identifier == 'plugin-legacy'
+
+    def test_an_adapter_property_that_raises_is_not_passed_on(self):
+        class Raising(LanguageModelAdapter):
+            @property
+            def region_layer_map(self):
+                raise AttributeError('inner failure')
+
+        legacy = _PluginLegacySubject()
+        legacy.region_layer_map = {'language_system': 'layer'}
+        with pytest.raises(AttributeError, match='region_layer_map'):
+            Raising(legacy).region_layer_map
+
+    def test_a_name_absent_on_both_raises(self):
+        adapter = LanguageModelAdapter(_PluginLegacySubject())
+        with pytest.raises(AttributeError, match=r"LanguageModelAdapter.*_PluginLegacySubject.*'no_such_name'"):
+            adapter.no_such_name
+        assert not hasattr(adapter, 'no_such_name')
+
+    def test_writes_stay_on_the_adapter(self):
+        legacy = _PluginLegacySubject()
+        adapter = LanguageModelAdapter(legacy)
+        adapter.grammar = 'adapter value'
+        assert legacy.grammar is None
+
+    def test_special_and_unset_legacy_names_do_not_recurse(self):
+        bare = LanguageModelAdapter.__new__(LanguageModelAdapter)   # __init__ has not set _legacy
+        with pytest.raises(AttributeError, match='_legacy'):
+            bare._legacy
+        with pytest.raises(AttributeError, match='_legacy'):
+            bare.set_grammar
+        assert not hasattr(LanguageModelAdapter(_PluginLegacySubject()), '__no_such_special__')
+
+    def test_copy_and_pickle_do_not_recurse(self):
+        import copy
+        import pickle
+        adapter = LanguageModelAdapter(_PluginLegacySubject())
+        for duplicate in (copy.copy(adapter), copy.deepcopy(adapter), pickle.loads(pickle.dumps(adapter))):
+            assert duplicate.identifier == 'plugin-legacy'
+            duplicate.set_grammar('S -> NP VP')
+            assert duplicate.grammar == 'S -> NP VP'
