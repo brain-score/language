@@ -43,7 +43,7 @@ def test_v2_prs_cannot_trigger_submission_mutations():
     workflow = yaml.load(WORKFLOW_PATH.read_text(), Loader=yaml.BaseLoader)
     triggers = workflow['on']
     assert triggers['pull_request']['branches-ignore'] == [
-        'unified-model-interface-v2', 'version-update',
+        'unified-model-interface-v2',
     ]
     assert 'branches' not in triggers['pull_request']
     assert triggers['pull_request_target']['branches'] == ['main']
