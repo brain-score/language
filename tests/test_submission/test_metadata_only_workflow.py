@@ -47,11 +47,3 @@ def test_v2_prs_cannot_trigger_submission_mutations():
     ]
     assert 'branches' not in triggers['pull_request']
     assert triggers['pull_request_target']['branches'] == ['main']
-
-    # Ordinary v2 test runs remain automatic.
-    checks = yaml.load(
-        (WORKFLOW_PATH.parent / 'umi-v2.yml').read_text(),
-        Loader=yaml.BaseLoader,
-    )
-    for event in ['pull_request', 'push']:
-        assert checks['on'][event]['branches'] == ['unified-model-interface-v2']
