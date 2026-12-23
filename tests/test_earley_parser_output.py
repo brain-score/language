@@ -36,21 +36,18 @@ class _Chart:
 
 
 @pytest.fixture
-def subject(monkeypatch):
+def subject(monkeypatch, forget_modules):
     from brainscore_language import model_registry
     monkeypatch.setitem(model_registry, 'earley-parser-minivocab', None)  # the import registers; undone at the end
     for name in NLTK_MODULES:
         monkeypatch.setitem(sys.modules, name, _StandIn(name))
-    for name in (PLUGIN, f'{PLUGIN}.parser', f'{PLUGIN}.utils'):
-        monkeypatch.delitem(sys.modules, name, raising=False)
+    forget_modules(PLUGIN, f'{PLUGIN}.parser', f'{PLUGIN}.utils')  # the next import takes the real nltk
     from brainscore_language.models.earley_parser.parser import EarleyParserSubject
     monkeypatch.setattr(EarleyParserSubject, 'create_grammar', lambda self, **kwargs: None)
     subject = EarleyParserSubject()
     subject.grammar = _Grammar()
     subject.parser = types.SimpleNamespace(chart_parse=lambda tokens: _Chart())
-    yield subject
-    for name in (PLUGIN, f'{PLUGIN}.parser', f'{PLUGIN}.utils'):
-        sys.modules.pop(name, None)  # the next import takes the real nltk
+    return subject
 
 
 def test_unparseable_prefix_has_infinite_surprisal(subject):

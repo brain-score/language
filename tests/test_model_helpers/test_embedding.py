@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from brainscore_core.plugin_management.import_plugin import import_plugin
 from brainscore_language import model_registry
 from brainscore_language.artificial_subject import ArtificialSubject
 from brainscore_language.model_helpers import embedding
@@ -79,6 +80,16 @@ class TestGensimNeural:
             ArtificialSubject.RecordingTarget.language_system_right_hemisphere}
 
 
+@pytest.fixture(scope='module', autouse=True)
+def _random_embedding_stays_loadable():
+    """After the tests of this file, a load of the plugin finds its registrations."""
+    yield
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv('BS_INSTALL_DEPENDENCIES', 'no')
+        import_plugin('brainscore_language', 'models', 'randomembedding-100')
+    assert {'randomembedding-100', 'randomembedding-1600'} <= set(model_registry)
+
+
 class _AbsentGensim:
     """An import finder that answers for gensim as Python does when the package is not installed."""
 
@@ -94,10 +105,9 @@ class TestWithoutGensim:
             monkeypatch.delitem(sys.modules, name)
         monkeypatch.setattr(sys, 'meta_path', [_AbsentGensim(), *sys.meta_path])
 
-    def test_random_embedding_loads_and_answers(self, monkeypatch):
+    def test_random_embedding_loads_and_answers(self, monkeypatch, forget_modules):
         plugin = 'brainscore_language.models.random_embedding'
-        for name in (plugin, embedding.__name__):  # import both again, without gensim
-            monkeypatch.delitem(sys.modules, name, raising=False)
+        forget_modules(plugin, embedding.__name__)  # import both again, without gensim
         monkeypatch.setitem(model_registry, 'randomembedding-100', None)
         monkeypatch.setitem(model_registry, 'randomembedding-1600', None)
         importlib.import_module(plugin)
