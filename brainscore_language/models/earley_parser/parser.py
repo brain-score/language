@@ -116,7 +116,8 @@ class EarleyParserSubject(ArtificialSubject):
         # merge over text parts
         self._logger.debug("Merging outputs")
         output["behavior"] = (
-            xr.concat(output["behavior"], dim="presentation").sortby("part_number")
+            xr.concat(output["behavior"], dim="presentation", coords="different", compat="equals", join="outer")
+            .sortby("part_number")
             if output["behavior"]
             else None
         )

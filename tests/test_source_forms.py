@@ -40,6 +40,15 @@ def test_no_removed_or_private_numpy_name():
     assert not found, found
 
 
+def test_each_concat_states_its_arguments():
+    """The defaults of `xr.concat` differ between the supported versions of xarray."""
+    calls = [(place, {keyword.arg for keyword in node.keywords}) for place, node in _nodes(ast.Call)
+             if ast.unparse(node.func) in ('xr.concat', 'xarray.concat')]
+    assert calls
+    missing = [place for place, names in calls if not {'coords', 'compat', 'join'} <= names]
+    assert not missing, missing
+
+
 @pytest.mark.skipif(int(np.__version__.split('.')[0]) >= 2, reason='numpy.core is private in numpy 2')
 @pytest.mark.parametrize('layers', [['projection'] * 12, np.array(['h.0'] * 6 + ['transformer.h.11'] * 6)],
                          ids=['list', 'array'])
