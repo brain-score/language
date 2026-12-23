@@ -116,7 +116,8 @@ class EarleyParserSubject(ArtificialSubject):
         # merge over text parts
         self._logger.debug("Merging outputs")
         output["behavior"] = (
-            xr.concat(output["behavior"], dim="presentation").sortby("part_number")
+            xr.concat(output["behavior"], dim="presentation", coords="different", compat="equals", join="outer")
+            .sortby("part_number")
             if output["behavior"]
             else None
         )
@@ -139,7 +140,7 @@ class EarleyParserSubject(ArtificialSubject):
 
         if not edges:
             # Could not parse the prefix, edge case --> infinite surprisal
-            return np.infty
+            return np.inf
 
         # Identify the non-terminal parent node, added first by the scanner rule
         nonterminal_parent = edges[0].lhs()

@@ -6,7 +6,6 @@ import numpy as np
 import re
 import torch
 import xarray as xr
-from numpy.core import defchararray
 from torch.utils.hooks import RemovableHandle
 from tqdm import tqdm
 from transformers import AutoModelForCausalLM, AutoTokenizer, BatchEncoding, DynamicCache
@@ -354,7 +353,7 @@ class HuggingfaceSubject(ArtificialSubject):
             'neuron_number_in_layer': ('neuroid', np.concatenate(
                 [np.arange(values.shape[-1]) for values in layer_representations.values()])),
         }
-        neuroid_coords['neuroid_id'] = 'neuroid', functools.reduce(defchararray.add, [
+        neuroid_coords['neuroid_id'] = 'neuroid', functools.reduce(np.char.add, [
             neuroid_coords['layer'][1], '--', neuroid_coords['neuron_number_in_layer'][1].astype(str)])
         representations = NeuroidAssembly(
             representation_values,

@@ -3,8 +3,6 @@ import functools
 import logging
 import numpy as np
 import re
-from gensim.models.keyedvectors import KeyedVectors
-from numpy.core import defchararray
 from pathlib import Path
 from tqdm import tqdm
 from typing import Union, List, Dict, Tuple
@@ -79,7 +77,7 @@ class EmbeddingSubject(ArtificialSubject):
             'layer': ('neuroid', [self._layer_name] * len(representation_values)),
             'neuron_number_in_layer': ('neuroid', np.arange(num_units)),
         }
-        neuroid_coords['neuroid_id'] = 'neuroid', functools.reduce(defchararray.add, [
+        neuroid_coords['neuroid_id'] = 'neuroid', functools.reduce(np.char.add, [
             neuroid_coords['layer'][1], '--', neuroid_coords['neuron_number_in_layer'][1].astype(str)])
         layer_representations = NeuroidAssembly(
             [representation_values],
@@ -97,8 +95,20 @@ class EmbeddingSubject(ArtificialSubject):
         return representations
 
 
+def _keyed_vectors():
+    """The class `KeyedVectors` of gensim, imported at use: gensim is an optional dependency (extra `embedding`)."""
+    try:
+        from gensim.models.keyedvectors import KeyedVectors
+    except ModuleNotFoundError as error:
+        if error.name != 'gensim':  # gensim is installed, but one of its own dependencies is absent
+            raise
+        raise ModuleNotFoundError("This model needs gensim, which is not installed. Install gensim, or install "
+                                  "brainscore_language with the extra 'embedding'.", name='gensim') from error
+    return KeyedVectors
+
+
 class _GensimLookup(dict):
-    def __init__(self, model: KeyedVectors, vector_size: int):
+    def __init__(self, model, vector_size: int):
         super(_GensimLookup, self).__init__()
         self._model = model
         self._vector_size = vector_size
@@ -120,8 +130,8 @@ class GensimKeyedVectorsSubject(EmbeddingSubject):
     def __init__(self, identifier: str, weights_file: Union[str, Path], vector_size: int,
                  weights_file_binary: bool = False, weights_file_no_header: bool = False,
                  layer_name: str = 'projection', average_representations=mean_over_words):
-        model = KeyedVectors.load_word2vec_format(weights_file,
-                                                  binary=weights_file_binary, no_header=weights_file_no_header)
+        model = _keyed_vectors().load_word2vec_format(weights_file,
+                                                      binary=weights_file_binary, no_header=weights_file_no_header)
         lookup = _GensimLookup(model=model, vector_size=vector_size)
         super(GensimKeyedVectorsSubject, self).__init__(identifier=identifier, lookup=lookup, layer_name=layer_name,
                                                         average_representations=average_representations)

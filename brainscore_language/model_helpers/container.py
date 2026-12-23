@@ -11,7 +11,6 @@ import sys
 import torch
 import xarray as xr
 from joblib import Parallel, delayed, parallel_backend
-from numpy.core import defchararray
 from pathlib import Path
 from tqdm import tqdm
 from typing import List, Tuple, Dict, Union, Callable
@@ -316,7 +315,7 @@ class ContainerSubject(ArtificialSubject):
             ),
         }
         neuroid_coords["neuroid_id"] = "neuroid", functools.reduce(
-            defchararray.add,
+            np.char.add,
             [
                 neuroid_coords["layer"][1],
                 "--",

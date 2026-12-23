@@ -9,34 +9,37 @@ description = ""
 authors = []
 license = { 'file' = 'LICENSE' }
 readme = "README.md"
-requires-python = ">=3.11,<3.12"
+requires-python = ">=3.11,<3.15"
 
 dependencies = [
     "tqdm",
-    "numpy <2",
+    "numpy>=1.26,<3",
     "brainscore-core==2.4.0rc1",
     "fire",
     # brainscore_language/data/wikitext imports this at load time; without it the
     # language data path raises ModuleNotFoundError. Declared here rather than only in
     # the conda environment file, so a plain `pip install -e ./language` is sufficient.
     "datasets",
-    # pyarrow 26 needs NumPy 2. Remove this line when "numpy <2" above is removed.
-    "pyarrow <26",
-    # Unified installs use sklearn 1.5.x. Language features that require
-    # sklearn >=1.6 are unsupported in the shared unified environment.
+    # pyarrow 26 and later need numpy 2; the constraints file of unified pins a matching pair.
+    "pyarrow>=25",
+    # The reference scores are from scikit-learn 1.7; 1.8 and 1.10 change classifiers that unified installs share.
     "scikit-learn>=1.7,<1.8",
-    "pandas <3",
+    "pandas>=2.3,<4", # pandas 3 needs a later xarray than 2022.3.0
     # model_helpers dependencies
     "torch >=1.9.1",
     "transformers>=4.57,<6",
-    "gensim",
     "joblib",
     # submission dependencies
     "requests"
 ]
 
 [project.optional-dependencies]
+# GloVe and other word2vec-format lookup tables. gensim has no wheel for Python 3.14.
+embedding = [
+    "gensim",
+]
 test = [
+    "gensim; python_version < '3.14'",
     "dask[array]",
     "pytest",
     "PyYAML>=6,<7",
