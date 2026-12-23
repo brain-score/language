@@ -1,16 +1,25 @@
+import importlib
 import logging
+import sys
+import types
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+from brainscore_language import model_registry
 from brainscore_language.artificial_subject import ArtificialSubject
+from brainscore_language.model_helpers import embedding
 from brainscore_language.model_helpers.embedding import GensimKeyedVectorsSubject, remove_punctuation
 
 logging.basicConfig(level=logging.INFO)
 
 
 class TestGensimNeural:
+    @pytest.fixture(autouse=True)
+    def _gensim(self):
+        pytest.importorskip('gensim', reason='needs the extra `embedding`')
+
     @pytest.mark.parametrize('word, expected_vector', [
         ('the', [-0.082752, 0.67204, -0.149879]),
         ('quick', [1, 2, 3]),
@@ -68,6 +77,50 @@ class TestGensimNeural:
         assert set(representations['recording_target'].values) == {
             ArtificialSubject.RecordingTarget.language_system_left_hemisphere,
             ArtificialSubject.RecordingTarget.language_system_right_hemisphere}
+
+
+class _AbsentGensim:
+    """An import finder that answers for gensim as Python does when the package is not installed."""
+
+    def find_spec(self, name, path=None, target=None):
+        if name == 'gensim':
+            raise ModuleNotFoundError(f"No module named {name!r}", name=name)
+
+
+class TestWithoutGensim:
+    @pytest.fixture(autouse=True)
+    def _no_gensim(self, monkeypatch):
+        for name in [name for name in sys.modules if name.split('.')[0] == 'gensim']:
+            monkeypatch.delitem(sys.modules, name)
+        monkeypatch.setattr(sys, 'meta_path', [_AbsentGensim(), *sys.meta_path])
+
+    def test_random_embedding_loads_and_answers(self, monkeypatch):
+        plugin = 'brainscore_language.models.random_embedding'
+        for name in (plugin, embedding.__name__):  # import both again, without gensim
+            monkeypatch.delitem(sys.modules, name, raising=False)
+        monkeypatch.setitem(model_registry, 'randomembedding-100', None)
+        monkeypatch.setitem(model_registry, 'randomembedding-1600', None)
+        importlib.import_module(plugin)
+        model = model_registry['randomembedding-100']()
+        model.start_neural_recording(recording_target=ArtificialSubject.RecordingTarget.language_system,
+                                     recording_type=ArtificialSubject.RecordingType.fMRI)
+        representations = model.digest_text(['the quick', 'fox'])['neural']
+        assert representations.shape == (2, 100)
+
+    def test_glove_names_the_extra(self, monkeypatch):
+        from brainscore_language.models.glove import model as glove_plugin
+        weights = Path(__file__).parent / 'mini_embeddings.word2vec'
+        monkeypatch.setattr(glove_plugin, '_prepare_weights', lambda name: weights)
+        with pytest.raises(ModuleNotFoundError, match="extra 'embedding'") as error:
+            glove_plugin.glove('glove.840B.300d', dimensions=3)
+        assert error.value.name == 'gensim'
+
+    def test_absent_dependency_of_gensim_keeps_its_own_error(self, monkeypatch):
+        broken = types.ModuleType('gensim')
+        broken.__path__ = []  # a package without the module that the import needs
+        monkeypatch.setitem(sys.modules, 'gensim', broken)
+        with pytest.raises(ModuleNotFoundError, match='gensim.models'):
+            embedding._keyed_vectors()
 
 
 class TestPunctuation:

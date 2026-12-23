@@ -29,14 +29,18 @@ dependencies = [
     # model_helpers dependencies
     "torch >=1.9.1",
     "transformers>=4.57,<6",
-    "gensim",
     "joblib",
     # submission dependencies
     "requests"
 ]
 
 [project.optional-dependencies]
+# GloVe and other word2vec-format lookup tables. gensim has no wheel for Python 3.14.
+embedding = [
+    "gensim",
+]
 test = [
+    "gensim; python_version < '3.14'",
     "dask[array]",
     "pytest",
     "PyYAML>=6,<7",
