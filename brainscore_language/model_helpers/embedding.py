@@ -4,7 +4,6 @@ import logging
 import numpy as np
 import re
 from gensim.models.keyedvectors import KeyedVectors
-from numpy.core import defchararray
 from pathlib import Path
 from tqdm import tqdm
 from typing import Union, List, Dict, Tuple
@@ -79,7 +78,7 @@ class EmbeddingSubject(ArtificialSubject):
             'layer': ('neuroid', [self._layer_name] * len(representation_values)),
             'neuron_number_in_layer': ('neuroid', np.arange(num_units)),
         }
-        neuroid_coords['neuroid_id'] = 'neuroid', functools.reduce(defchararray.add, [
+        neuroid_coords['neuroid_id'] = 'neuroid', functools.reduce(np.char.add, [
             neuroid_coords['layer'][1], '--', neuroid_coords['neuron_number_in_layer'][1].astype(str)])
         layer_representations = NeuroidAssembly(
             [representation_values],

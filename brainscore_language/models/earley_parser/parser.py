@@ -139,7 +139,7 @@ class EarleyParserSubject(ArtificialSubject):
 
         if not edges:
             # Could not parse the prefix, edge case --> infinite surprisal
-            return np.infty
+            return np.inf
 
         # Identify the non-terminal parent node, added first by the scanner rule
         nonterminal_parent = edges[0].lhs()
