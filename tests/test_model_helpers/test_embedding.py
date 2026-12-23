@@ -107,13 +107,26 @@ class TestWithoutGensim:
         representations = model.digest_text(['the quick', 'fox'])['neural']
         assert representations.shape == (2, 100)
 
-    def test_glove_names_the_extra(self, monkeypatch):
-        from brainscore_language.models.glove import model as glove_plugin
-        weights = Path(__file__).parent / 'mini_embeddings.word2vec'
-        monkeypatch.setattr(glove_plugin, '_prepare_weights', lambda name: weights)
+    def test_lookup_table_names_the_extra(self):
         with pytest.raises(ModuleNotFoundError, match="extra 'embedding'") as error:
-            glove_plugin.glove('glove.840B.300d', dimensions=3)
+            GensimKeyedVectorsSubject(
+                identifier='dummy', weights_file=Path(__file__).parent / 'mini_embeddings.word2vec', vector_size=3)
         assert error.value.name == 'gensim'
+
+    def test_glove_names_the_extra_before_the_download(self, monkeypatch, tmp_path):
+        from brainscore_language.models.glove import model as glove_plugin
+        downloads = []
+
+        def download(url, filename):
+            downloads.append(url)
+            raise OSError('no download in a test')
+
+        monkeypatch.setattr(glove_plugin, '__file__', str(tmp_path / 'model.py'))  # a folder without weights
+        monkeypatch.setattr(glove_plugin, 'urlretrieve', download)
+        with pytest.raises(ModuleNotFoundError, match="extra 'embedding'") as error:
+            glove_plugin.glove('glove.840B.300d', dimensions=300)
+        assert error.value.name == 'gensim'
+        assert downloads == []
 
     def test_absent_dependency_of_gensim_keeps_its_own_error(self, monkeypatch):
         broken = types.ModuleType('gensim')

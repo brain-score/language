@@ -34,6 +34,18 @@ def test_download_original_vectors_from_official_host(glove_module, monkeypatch)
     assert len(calls) == 1
 
 
+def test_model_with_gensim_uses_the_prepared_weights(glove_module, monkeypatch):
+    pytest.importorskip('gensim', reason='needs the extra `embedding`')
+    weights = Path(__file__).parent / 'mini_embeddings.word2vec'
+    requested = []
+    monkeypatch.setattr(glove_module, '_prepare_weights', lambda name: requested.append(name) or weights)
+    subject = {}
+    monkeypatch.setattr(glove_module, 'GensimKeyedVectorsSubject', lambda **kwargs: subject.update(kwargs) or 'model')
+    assert glove_module.glove('glove.840B.300d', dimensions=300) == 'model'
+    assert requested == ['glove.840B.300d']
+    assert subject == dict(identifier='glove', weights_file=weights, weights_file_no_header=True, vector_size=300)
+
+
 def test_download_failure_remains_a_failure(glove_module, monkeypatch):
     def download(*args):
         raise OSError('unreachable')

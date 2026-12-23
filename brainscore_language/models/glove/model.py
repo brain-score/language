@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.request import urlretrieve
 
 from brainscore_language import ArtificialSubject
-from brainscore_language.model_helpers.embedding import GensimKeyedVectorsSubject
+from brainscore_language.model_helpers.embedding import GensimKeyedVectorsSubject, _keyed_vectors
 
 _logger = logging.getLogger(__name__)
 
@@ -34,6 +34,7 @@ def glove(name: str, dimensions: int) -> ArtificialSubject:
     Pennington et al., 2014
     www.aclweb.org/anthology/D14-1162
     """
+    _keyed_vectors()  # without gensim, fail before the download of the weights
     weights_file = _prepare_weights(name)
     return GensimKeyedVectorsSubject(identifier='glove', weights_file=weights_file, weights_file_no_header=True,
                                      vector_size=dimensions)
