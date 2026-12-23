@@ -33,6 +33,12 @@ def test_python():
     assert [version for version in versions if specifier.contains(version)] == versions[1:-1]
 
 
+def test_wikitext_accepts_the_present_and_the_new_datasets():
+    lines = (ROOT / 'brainscore_language/data/wikitext/requirements.txt').read_text().splitlines()
+    specifier = _requirement(filter(None, lines), 'datasets').specifier
+    assert specifier.contains('2.21.0') and specifier.contains('5.2.0') and not specifier.contains('1.18.4')
+
+
 def test_gensim_is_optional():
     extras = PROJECT['optional-dependencies']
     assert 'gensim' not in [Requirement(line).name for line in PROJECT['dependencies']]
