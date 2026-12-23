@@ -1,3 +1,4 @@
+import pandas as pd
 import xarray as xr
 from sklearn.impute import SimpleImputer
 
@@ -49,6 +50,8 @@ def fix_xr_dtypes(xr_obj):
     expected dtypes, which is usually 'str'
     """
     for c in xr_obj.coords:
-        if xr_obj[c].dtype == "O":
+        if isinstance(xr_obj[c].dtype, pd.StringDtype):  # pandas 3 text, where a cast to str keeps the pandas dtype
+            xr_obj[c] = xr_obj[c].copy(data=xr_obj[c].values.astype(str))
+        elif xr_obj[c].dtype == "O":
             xr_obj[c] = xr_obj[c].astype(str)
     return xr_obj  # this is likely not necessary --- the xr_obj should be modified in-place
